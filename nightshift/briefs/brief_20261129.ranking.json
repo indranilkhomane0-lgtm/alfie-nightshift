@@ -1,0 +1,150 @@
+{
+  "published_order": {
+    "basis": "gt_score",
+    "configs": [
+      {
+        "config_id": "SOL/USDT_breakout_32926fccf946",
+        "gt_score": 4.40460739943631
+      },
+      {
+        "config_id": "BTC/USDT_momentum_2c767f6a21a2",
+        "gt_score": 3.676361328198913
+      },
+      {
+        "config_id": "BTC/USDT_momentum_f1a3eacd4888",
+        "gt_score": 2.882686859948622
+      },
+      {
+        "config_id": "SOL/USDT_breakout_f3135e0fdd0f",
+        "gt_score": 2.776171757585631
+      },
+      {
+        "config_id": "SOL/USDT_relative_8ef586e878d2",
+        "gt_score": 2.4178943161079793
+      },
+      {
+        "config_id": "SOL/USDT_breakout_d2028d5d300e",
+        "gt_score": 2.4143566252254813
+      },
+      {
+        "config_id": "SOL/USDT_relative_e14974171a0b",
+        "gt_score": 2.2002042706986473
+      },
+      {
+        "config_id": "SOL/USDT_relative_cd92900f640b",
+        "gt_score": 2.056447100127435
+      },
+      {
+        "config_id": "SOL/USDT_relative_e59f880c4cb4",
+        "gt_score": 2.056447100127435
+      },
+      {
+        "config_id": "SOL/USDT_relative_b23c4c92da26",
+        "gt_score": 1.9036269762941989
+      },
+      {
+        "config_id": "ETH/USDT_momentum_29c9093d99f5",
+        "gt_score": 1.810498619261924
+      }
+    ]
+  },
+  "shadow_order": {
+    "basis": "meta_model",
+    "configs": [
+      {
+        "config_id": "BTC/USDT_momentum_2c767f6a21a2",
+        "model_active": true,
+        "predicted_decay": 1.6696412390759494,
+        "rank_score": 0.6530396002062799,
+        "survival_prob": 0.4117679681239255,
+        "uncertainty": 0.05013082276803869
+      },
+      {
+        "config_id": "SOL/USDT_relative_cd92900f640b",
+        "model_active": true,
+        "predicted_decay": 0.8720305917443558,
+        "rank_score": 0.3007708744662217,
+        "survival_prob": 0.3544509926477395,
+        "uncertainty": 0.026921536196349988
+      },
+      {
+        "config_id": "SOL/USDT_relative_e59f880c4cb4",
+        "model_active": true,
+        "predicted_decay": 0.8501862406660425,
+        "rank_score": 0.292366000316772,
+        "survival_prob": 0.35273132066198337,
+        "uncertainty": 0.02508047114296908
+      },
+      {
+        "config_id": "SOL/USDT_breakout_d2028d5d300e",
+        "model_active": true,
+        "predicted_decay": 0.6150498617016017,
+        "rank_score": 0.2323252923492323,
+        "survival_prob": 0.3832050574810009,
+        "uncertainty": 0.014276898260673009
+      },
+      {
+        "config_id": "BTC/USDT_momentum_f1a3eacd4888",
+        "model_active": true,
+        "predicted_decay": 0.5687480746052066,
+        "rank_score": 0.2183036081042923,
+        "survival_prob": 0.4015217646896432,
+        "uncertainty": 0.04405725196488909
+      },
+      {
+        "config_id": "SOL/USDT_breakout_f3135e0fdd0f",
+        "model_active": true,
+        "predicted_decay": 0.11159095342493089,
+        "rank_score": 0.04529832948160616,
+        "survival_prob": 0.4118621971988802,
+        "uncertainty": 0.014398703477147654
+      },
+      {
+        "config_id": "ETH/USDT_momentum_29c9093d99f5",
+        "model_active": true,
+        "predicted_decay": 0.14757983805469704,
+        "rank_score": 0.030793985449500818,
+        "survival_prob": 0.2197769870936786,
+        "uncertainty": 0.0505837616406794
+      },
+      {
+        "config_id": "SOL/USDT_relative_8ef586e878d2",
+        "model_active": true,
+        "predicted_decay": -0.5761857252000854,
+        "rank_score": -0.2546756456339936,
+        "survival_prob": 0.44806037563776346,
+        "uncertainty": 0.013519777732443979
+      },
+      {
+        "config_id": "SOL/USDT_relative_b23c4c92da26",
+        "model_active": true,
+        "predicted_decay": -0.7895847160619538,
+        "rank_score": -0.2734649944301325,
+        "survival_prob": 0.3544509926477395,
+        "uncertainty": 0.02288245565156972
+      },
+      {
+        "config_id": "SOL/USDT_relative_e14974171a0b",
+        "model_active": true,
+        "predicted_decay": -0.8697351972940535,
+        "rank_score": -0.34792102200491876,
+        "survival_prob": 0.4056805229953108,
+        "uncertainty": 0.013926092529130097
+      },
+      {
+        "config_id": "SOL/USDT_breakout_32926fccf946",
+        "model_active": true,
+        "predicted_decay": -1.4813465718662502,
+        "rank_score": -0.6080189753954182,
+        "survival_prob": 0.4238131944439348,
+        "uncertainty": 0.03153042188279672
+      }
+    ],
+    "model": {
+      "cv_auc": 0.5139912280701754,
+      "cv_r2": -2.546795246400027,
+      "n_train": 174
+    },
+    "used_for_published_order": false
+  }
+}

@@ -1,0 +1,57 @@
+====================================================================
+  ALFIE — NIGHT SHIFT MORNING BRIEF
+  Cycle #20261129  ·  2026-11-29 00:06 UTC  ·  21s
+====================================================================
+
+── REGIME ─────────────────────────────────────────────────────────
+  0 — LOW-VOL BULL  P=100%  days_in=6  trans_p=7%
+  Size mult: 100%  Vol target: 14% ann
+  Eligible: ['momentum', 'breakout', 'relative']
+
+── META-MODEL (SHADOW — NOT USED FOR THE PUBLISHED ORDER) ──────────
+  Shadow only, untrained-quality: n=174, cross-validated AUC=0.514, R²=-2.547.
+  No demonstrated skill. Its ranking is recorded below, not used.
+  Labeled corpus: 32 distinct dates
+
+── TOP CONFIGURATIONS (published order: GT-Score) ──────────────────
+
+  [1] SOL/USDT_breakout_32926fccf946
+      WFO  Sharpe=3.14  Sortino=0.00  MaxDD=-0.0%
+      GT=4.405  stability_σ=174.740
+      MC   G1=3.14 G2=2.56 G3=2.97 G4=3.14 G5_sens=0.55
+      RANK GT-Score=4.405  (published order)  scored=SOL/USDT_breakout_32926fccf946
+      Params: {"lookback": 46, "exit_lookback": 16, "max_hold_days": 3}
+
+  [2] BTC/USDT_momentum_2c767f6a21a2
+      WFO  Sharpe=4.93  Sortino=10.71  MaxDD=-4.2%
+      GT=3.676  stability_σ=n/a
+      MC   G1=4.93 G2=4.65 G3=3.78 G4=4.93 G5_sens=0.62
+      RANK GT-Score=3.676  (published order)  scored=BTC/USDT_momentum_2c767f6a21a2
+      Params: {"fast_ma": 23, "slow_ma": 69, "rsi_entry": 52}
+
+  [3] BTC/USDT_momentum_f1a3eacd4888
+      WFO  Sharpe=4.03  Sortino=7.60  MaxDD=-4.2%
+      GT=2.883  stability_σ=n/a
+      MC   G1=4.03 G2=3.80 G3=2.85 G4=4.03 G5_sens=0.69
+      RANK GT-Score=2.883  (published order)  scored=BTC/USDT_momentum_f1a3eacd4888
+      Params: {"fast_ma": 5, "slow_ma": 70, "rsi_entry": 51}
+
+── META-MODEL SHADOW RANKING (NOT USED FOR THE PUBLISHED ORDER) ────
+  shadow #1  BTC/USDT_momentum_2c767f6a21a2  (published #2)
+      [META] P(survive)=0.41  pred_decay=1.67  uncertainty=±0.050  rank=0.6530  (regime_n=0)
+  shadow #2  SOL/USDT_relative_cd92900f640b  (published below top 3)
+      [META] P(survive)=0.35  pred_decay=0.87  uncertainty=±0.027  rank=0.3008  (regime_n=0)
+  shadow #3  SOL/USDT_relative_e59f880c4cb4  (published below top 3)
+      [META] P(survive)=0.35  pred_decay=0.85  uncertainty=±0.025  rank=0.2924  (regime_n=0)
+  Shadow #1 is published #1: no
+
+── LIVE HEALTH ─────────────────────────────────────────────────────
+  No strategies currently deployed.
+
+── ACTION REQUIRED ─────────────────────────────────────────────────
+  Review top config above. Confirm or reject before any live change.
+  System is PAPER-ONLY. No positions executed without your approval.
+
+====================================================================
+  ⚠  NOT FINANCIAL ADVICE. Research and educational use only.
+====================================================================
