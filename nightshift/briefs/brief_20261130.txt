@@ -1,0 +1,57 @@
+====================================================================
+  ALFIE — NIGHT SHIFT MORNING BRIEF
+  Cycle #20261130  ·  2026-11-30 00:06 UTC  ·  20s
+====================================================================
+
+── REGIME ─────────────────────────────────────────────────────────
+  1 — HIGH-VOL BULL  P=100%  days_in=7  trans_p=6%
+  Size mult: 75%  Vol target: 10% ann
+  Eligible: ['momentum', 'mean_rev', 'relative']
+
+── META-MODEL (SHADOW — NOT USED FOR THE PUBLISHED ORDER) ──────────
+  Shadow only, untrained-quality: n=174, cross-validated AUC=0.514, R²=-2.547.
+  No demonstrated skill. Its ranking is recorded below, not used.
+  Labeled corpus: 32 distinct dates
+
+── TOP CONFIGURATIONS (published order: GT-Score) ──────────────────
+
+  [1] SOL/USDT_relative_e4329c6d009c
+      WFO  Sharpe=4.43  Sortino=6.10  MaxDD=-2.4%
+      GT=2.893  stability_σ=3.284
+      MC   G1=4.43 G2=4.23 G3=4.29 G4=4.43 G5_sens=0.62
+      RANK GT-Score=2.893  (published order)  scored=SOL/USDT_relative_e4329c6d009c
+      Params: {"lookback": 23, "entry_z": 1.982542389124456, "exit_z": 0.099704124423226, "max_hold_days": 8}
+
+  [2] SOL/USDT_relative_75c3bd32a8bc
+      WFO  Sharpe=3.57  Sortino=3.38  MaxDD=-4.6%
+      GT=2.025  stability_σ=0.758
+      MC   G1=3.57 G2=3.41 G3=3.37 G4=3.57 G5_sens=0.15
+      RANK GT-Score=2.025  (published order)  scored=SOL/USDT_relative_75c3bd32a8bc
+      Params: {"lookback": 16, "entry_z": 2.3919602949526295, "exit_z": 0.5647629396775444, "max_hold_days": 10}
+
+  [3] SOL/USDT_relative_dcfa94facc74
+      WFO  Sharpe=3.02  Sortino=4.22  MaxDD=-8.5%
+      GT=1.993  stability_σ=2.209
+      MC   G1=3.02 G2=2.89 G3=2.70 G4=3.02 G5_sens=0.47
+      RANK GT-Score=1.993  (published order)  scored=SOL/USDT_relative_dcfa94facc74
+      Params: {"lookback": 16, "entry_z": 2.088980148922226, "exit_z": 0.1025817644125243, "max_hold_days": 9}
+
+── META-MODEL SHADOW RANKING (NOT USED FOR THE PUBLISHED ORDER) ────
+  shadow #1  SOL/USDT_relative_dcfa94facc74  (published #3)
+      [META] P(survive)=0.07  pred_decay=-0.51  uncertainty=±0.021  rank=-0.0342  (regime_n=0)
+  shadow #2  SOL/USDT_relative_314da37182f1  (published below top 3)
+      [META] P(survive)=0.08  pred_decay=-1.05  uncertainty=±0.006  rank=-0.0874  (regime_n=0)
+  shadow #3  SOL/USDT_relative_75c3bd32a8bc  (published #2)
+      [META] P(survive)=0.06  pred_decay=-2.01  uncertainty=±0.015  rank=-0.1268  (regime_n=0)
+  Shadow #1 is published #1: no
+
+── LIVE HEALTH ─────────────────────────────────────────────────────
+  No strategies currently deployed.
+
+── ACTION REQUIRED ─────────────────────────────────────────────────
+  Review top config above. Confirm or reject before any live change.
+  System is PAPER-ONLY. No positions executed without your approval.
+
+====================================================================
+  ⚠  NOT FINANCIAL ADVICE. Research and educational use only.
+====================================================================
