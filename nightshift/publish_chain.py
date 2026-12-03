@@ -53,6 +53,7 @@ RUN_OUTPUT_PATHS = [
     "reports/ots",
     "reports/audit",
     "reports/archive",
+    "nightshift/models/candidates",
 ]
 
 # This script runs two ways: directly (`python3 nightshift/publish_chain.py`,

@@ -4,7 +4,10 @@ __pycache__/
 *.pkl
 nightshift/corpus.db
 nightshift/meta_model.pkl
-nightshift/logs/*.log
+# the whole directory (it used to be *.log only): every file here is a
+# run artifact or marker, and an untracked logs/ made code_dirty true
+# on every hand-published entry -- code_dirty should reflect code only.
+nightshift/logs/
 .DS_Store
 *.zip
 .env
@@ -31,9 +34,12 @@ nightshift/logs/ots_confirmed.index
 *.bak-*
 *.pre-*-bak
 
-# meta-model approval gate: candidate models (pickles, like meta_model.pkl)
-# and the approval files approve_model.py writes. Each candidate's hash
-# and metrics are chained as MODEL_CANDIDATE and each approval as
-# MODEL_APPROVED, so the chain, not git, is the record of both.
-nightshift/models/
+# meta-model approval gate. Candidates are TRACKED and pushed by the
+# nightly run (backed up, content-addressed: each directory's name is the
+# sha256 its own files hash to), and so is the archive of model files that
+# predate the gate (nightshift/models/archive/<sha256 of the file>.pkl).
+# Both need re-including past the *.pkl rule above. Approval files stay
+# local; each approval is chained as MODEL_APPROVED.
+!nightshift/models/archive/*.pkl
+!nightshift/models/candidates/*/model.pkl
 nightshift/approvals/
