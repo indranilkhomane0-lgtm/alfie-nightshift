@@ -122,6 +122,9 @@ ENTRY_POINT_SCRIPTS = {
     "anchor_ots.py", "verify_chain.py", "publish_chain.py",
     "stamp_prediction.py", "self_audit.py", "archive_corpus.py",
     "reproduce.py", "run_nightshift.py",
+    # approve_model.py: run by hand only, never by run_and_publish.sh or
+    # launchd -- the meta-model approval gate's one manual step.
+    "approve_model.py",
 }
 # check_dead_code's source scope: directories that are part of the
 # audited pipeline. core/ holds verify_chain.py, canonical since it moved

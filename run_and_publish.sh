@@ -238,6 +238,13 @@ if [ -f "$TODAY_BRIEF" ]; then
     # every time and is a no-op on a night with nothing to report.
     "$PY" nightshift/publish_chain.py --graduation >> "$LOG" 2>&1
     "$PY" nightshift/anchor_ots.py >> "$LOG" 2>&1 || true
+    # MODEL CANDIDATES -- a retrain writes a candidate, never a live model
+    # (nightshift/meta_model.py). Chain each new one as MODEL_CANDIDATE,
+    # status PENDING_APPROVAL; a no-op on a night with none. Approval is
+    # never automated: only nightshift/approve_model.py, run by hand at a
+    # terminal, chains MODEL_APPROVED.
+    "$PY" nightshift/publish_chain.py --candidates >> "$LOG" 2>&1
+    "$PY" nightshift/anchor_ots.py >> "$LOG" 2>&1 || true
   else
     echo "brief already chained -- skipping duplicate" >> "$LOG"
   fi

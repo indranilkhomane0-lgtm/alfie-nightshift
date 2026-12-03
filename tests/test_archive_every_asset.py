@@ -51,7 +51,9 @@ class CycleArchivesEveryAssetTest(unittest.TestCase):
             mock.patch.object(archive_ohlcv, "LOG_PATH", root / "archive.log"),
             mock.patch.object(brief_guard, "CHAIN_PATH", root / "chain.jsonl"),
             mock.patch.object(nsdb, "DB_PATH", root / "corpus.db"),
-            mock.patch.object(meta_model, "MODEL_PATH", root / "meta_model.pkl"),
+            mock.patch.object(meta_model, "CANDIDATES_DIR", Path(self._tmp.name) / "candidates"),
+            mock.patch.object(meta_model, "APPROVALS_DIR", Path(self._tmp.name) / "approvals"),
+            mock.patch.object(meta_model, "CHAIN_PATH", Path(self._tmp.name) / "model_chain.jsonl"),
             mock.patch.object(cycle, "get_all_signals_with_status",
                               return_value=({}, {})),
         ]

@@ -648,25 +648,19 @@ def replay(archived: dict, delta_rows: list, cycle_id: int, target: _date,
             f"weights in memory that night were reproduced -- the real run "
             f"may have used an older cached model instead of retraining."
         )
-        import tempfile
         _orig_get_corpus = _mm_module.get_prediction_labeled_corpus
         _orig_get_count = _mm_module.labeled_prediction_date_count
-        _orig_model_path = _mm_module.MODEL_PATH
         try:
             _mm_module.get_prediction_labeled_corpus = lambda: frame
             _mm_module.labeled_prediction_date_count = lambda: n_labeled
-            # train()'s last step is self._save(), which writes to
-            # MODEL_PATH unconditionally -- redirect to a throwaway file
-            # so this verification run never touches the real,
-            # gitignored meta_model.pkl.
-            with tempfile.TemporaryDirectory() as tmp:
-                _mm_module.MODEL_PATH = Path(tmp) / "reproduce_scratch.pkl"
-                meta.train(force=False)
+            # fit(), not train(): fit() writes nothing (train() would write
+            # a meta-model candidate), so this verification run never
+            # touches nightshift/models/ or any other real path.
+            fit = meta.fit(force=False)
         finally:
             _mm_module.get_prediction_labeled_corpus = _orig_get_corpus
             _mm_module.labeled_prediction_date_count = _orig_get_count
-            _mm_module.MODEL_PATH = _orig_model_path
-        if not meta._trained:
+        if fit is None:
             log("  reconstructed frame did not clear train()'s own gates "
                 "(e.g. a single outcome class) -- falling back to the "
                 "untrained gt_score ranking, exactly as the real run would "

@@ -840,7 +840,8 @@ FLAGS_HELP = (
     "  --all-slices     every per-version slice as a full wins/losses block, "
     "empty ones included, each with its full label\n"
     "  --code-versions  the full code-version list, with the entry each first appears at\n"
-    "  --full           both of the above\n"
+    "  --models         which meta-model ranked in shadow, night by night\n"
+    "  --full           all of the above\n"
     "nothing is omitted by default: an empty slice is listed by name with "
     "0 graded calls, and the code-version count is printed")
 
@@ -859,12 +860,96 @@ def _parse_args(argv):
     p.add_argument("--code-versions", action="store_true",
                    help="list every code_version on the chain with the entry "
                         "it first appears at (only the count is printed by default)")
+    p.add_argument("--models", action="store_true",
+                   help="list, for every NIGHTLY_BRIEF, which meta-model "
+                        "ranked in shadow that night")
     p.add_argument("--full", action="store_true",
-                   help="same as --all-slices --code-versions")
+                   help="same as --all-slices --code-versions --models")
     a = p.parse_args(argv)
     if a.full:
-        a.all_slices = a.code_versions = True
+        a.all_slices = a.code_versions = a.models = True
     return a
+
+
+def model_gate_record(chain_path: Path) -> dict:
+    """The meta-model approval gate as the chain records it.
+
+    candidates: MODEL_CANDIDATE entries (publish_chain.py --candidates).
+    approvals:  MODEL_APPROVED entries (approve_model.py, by hand only).
+    pending:    candidates with no MODEL_APPROVED for their hash.
+    orphan_approvals: MODEL_APPROVED naming a hash with no earlier
+                MODEL_CANDIDATE -- should never happen; reported, not hidden.
+    nights:     per NIGHTLY_BRIEF, which model ranked in shadow:
+      - "pre-shadow"   no payload.ranking (before entry 457's split)
+      - "unidentified" a shadow ranking ran, but no model hash was chained
+                       (every such night is before the approval gate)
+      - "none"         no shadow ranking (no trained / no approved model)
+      - a 64-hex hash  the approved model, from ranking.model_gate"""
+    candidates, approvals, orphans, nights = {}, {}, [], []
+    for n, line in enumerate(chain_path.read_text().splitlines(), 1):
+        if not line.strip():
+            continue
+        p = json.loads(line).get("payload", {})
+        t = p.get("type")
+        d = p.get("data") or {}
+        if t == "MODEL_CANDIDATE" and d.get("hash"):
+            candidates.setdefault(d["hash"], {"entry": n, **d})
+        elif t == "MODEL_APPROVED" and d.get("hash"):
+            if d["hash"] not in candidates:
+                orphans.append((n, d["hash"]))
+            approvals[d["hash"]] = {"entry": n, **d}
+        elif t == "NIGHTLY_BRIEF":
+            r = p.get("ranking")
+            if r is None:
+                label = "pre-shadow"
+            elif "model_gate" in r:
+                label = r["model_gate"].get("approved_model_hash") or "none"
+            elif r.get("shadow_order") is None:
+                label = "none"
+            else:
+                label = (r["shadow_order"].get("model") or {}).get("hash") or "unidentified"
+            nights.append((n, p.get("brief_file", "?"), label))
+    latest = max(approvals.items(), key=lambda kv: kv[1]["entry"])[0] if approvals else None
+    return {"candidates": candidates, "approvals": approvals, "latest_approved": latest,
+            "pending": [h for h in candidates if h not in approvals],
+            "orphan_approvals": orphans, "nights": nights}
+
+
+def _print_model_gate(g: dict, show_nights: bool) -> None:
+    c, a = g["candidates"], g["approvals"]
+    print("meta-model approval gate (approval permits the shadow ranking only; "
+          "the published order is GT-Score):")
+    print(f"  candidates on the chain: {len(c)} ({len(g['pending'])} pending "
+          f"approval, {len(a)} approved)")
+    for h in g["pending"]:
+        d = c[h]
+        print(f"  PENDING  {h[:12]} (entry {d['entry']}, n_train={d.get('n_train')}, "
+              f"AUC={d.get('cv_auc')}, R²={d.get('cv_r2')})")
+    for h, d in sorted(a.items(), key=lambda kv: kv[1]["entry"]):
+        latest = " -- most recent approval, the one the pipeline loads" if h == g["latest_approved"] else ""
+        print(f"  APPROVED {h[:12]} (entry {d['entry']}){latest}")
+    for n, h in g["orphan_approvals"]:
+        print(f"  ANOMALY: MODEL_APPROVED at entry {n} names {h[:12]}, which has "
+              f"no earlier MODEL_CANDIDATE entry")
+    counts = {}
+    for _, _, label in g["nights"]:
+        key = label if label in ("pre-shadow", "unidentified", "none") else label[:12]
+        counts[key] = counts.get(key, 0) + 1
+    parts = [f"{counts.pop('unidentified', 0)} unidentified (before the gate; "
+             f"no model hash chained)",
+             f"{counts.pop('none', 0)} none",
+             f"{counts.pop('pre-shadow', 0)} pre-shadow"]
+    parts += [f"{v} by {k}" for k, v in sorted(counts.items())]
+    print(f"  shadow ranking by night: {', '.join(parts)}")
+    if g["nights"]:
+        n, brief, label = g["nights"][-1]
+        print(f"  latest night: {brief} (entry {n}) -- "
+              f"{label if len(label) != 64 else label[:12]}"
+              + ("" if show_nights else " (every night with --models)"))
+    if show_nights:
+        for n, brief, label in g["nights"]:
+            print(f"    entry {n:4d}  {brief:22s} "
+                  f"{label if len(label) != 64 else label[:12]}")
 
 
 def _print_block(head, rs, indent="  "):
@@ -978,6 +1063,8 @@ def main(argv=None) -> int:
           + (f" -- {', '.join(testable)}" if testable else
              " -- untested on real data until this is at least 1"))
 
+    _print_model_gate(model_gate_record(CHAIN_PATH), args.models)
+
     # ── stamp-time attribution (correct) ────────────────────────────────
     print("by STAMP-TIME strategy_version (stamped_strategy_version -- the "
           "version that MADE the call; this is the correct attribution):")
@@ -1031,7 +1118,7 @@ def main(argv=None) -> int:
             label = cv[:12] if is_sha else cv
             print(f"  {label:23s} first appears at entry {idx}")
 
-    if not (args.all_slices and args.code_versions):
+    if not (args.all_slices and args.code_versions and args.models):
         print("more detail:")
         print(FLAGS_HELP)
     return 0

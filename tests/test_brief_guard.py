@@ -103,7 +103,9 @@ class CycleRefusesChainedBriefTest(unittest.TestCase):
             mock.patch.object(brief_guard, "CHAIN_PATH", self.chain),
             mock.patch.object(cycle, "BRIEF_DIR", self.brief_dir),
             mock.patch.object(nsdb, "DB_PATH", root / "corpus.db"),
-            mock.patch.object(meta_model, "MODEL_PATH", root / "meta_model.pkl"),
+            mock.patch.object(meta_model, "CANDIDATES_DIR", Path(self._tmp.name) / "candidates"),
+            mock.patch.object(meta_model, "APPROVALS_DIR", Path(self._tmp.name) / "approvals"),
+            mock.patch.object(meta_model, "CHAIN_PATH", Path(self._tmp.name) / "model_chain.jsonl"),
         ]
         for p in self._patches:
             p.start()

@@ -30,3 +30,10 @@ nightshift/logs/ots_confirmed.index
 *.bak[0-9]
 *.bak-*
 *.pre-*-bak
+
+# meta-model approval gate: candidate models (pickles, like meta_model.pkl)
+# and the approval files approve_model.py writes. Each candidate's hash
+# and metrics are chained as MODEL_CANDIDATE and each approval as
+# MODEL_APPROVED, so the chain, not git, is the record of both.
+nightshift/models/
+nightshift/approvals/

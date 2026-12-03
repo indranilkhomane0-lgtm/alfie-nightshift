@@ -217,6 +217,15 @@ Seven stages, run against BTC/USDT, ETH/USDT, and SOL/USDT on Binance:
    and 0.552 (R² about −2.4): no demonstrated skill. Until 2026-10-26
    ranking didn't order anything at all: see "Fixed defect — ranking
    never ordered the brief" below.
+   Approval gate (chain entries 552 and 553): a retrain never replaces
+   the model in use. It writes a candidate, chained as MODEL_CANDIDATE
+   with status PENDING_APPROVAL, and the watchdog pings once. Only a
+   candidate approved by hand ranks, and only in shadow: run
+   `./venv/bin/python nightshift/approve_model.py <hash>` at a terminal,
+   retype the hash, and it chains MODEL_APPROVED. With no approved
+   model there is no shadow ranking. The published order is GT-Score
+   either way. `core/verify_chain.py --models` lists which model ranked
+   in shadow each night.
 7. Live monitor + brief — intended to run decay checks and auto-suspend
    before the brief is written and chained. Neither has ever executed;
    the brief is still written and chained every night regardless.

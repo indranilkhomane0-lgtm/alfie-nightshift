@@ -48,6 +48,7 @@ class _TrainedFake:
     """A 'trained' model whose ranking is the exact reverse of GT order."""
     _trained = True
     _n_train, _cv_clf, _cv_reg = 172, 0.552, -2.367
+    _model_hash = "f" * 64  # since the approval gate: only an approved model is trained
 
     def rank(self, configs, regime_state, gt_scores):
         n = len(configs)
@@ -114,7 +115,7 @@ class PublishedIsGtShadowIsModelTest(unittest.TestCase):
     def test_untrained_brief_has_no_shadow_section(self):
         text, _, _ = self._brief(NS(_trained=False))
         self.assertNotIn("SHADOW", text)
-        self.assertIn("Untrained", text)
+        self.assertIn("No approved model: shadow ranking off.", text)
 
     def test_ranking_record_carries_both_orders_in_full(self):
         _, scores, shadow = self._brief(_TrainedFake())
@@ -126,6 +127,8 @@ class PublishedIsGtShadowIsModelTest(unittest.TestCase):
         self.assertEqual([c["config_id"] for c in rec["shadow_order"]["configs"]],
                          ["c0", "c2", "c3", "c1"])
         self.assertEqual(rec["shadow_order"]["model"]["cv_auc"], 0.552)
+        self.assertEqual(rec["shadow_order"]["model"]["hash"], "f" * 64)
+        self.assertEqual(rec["model_gate"]["approved_model_hash"], "f" * 64)
         json.dumps(rec)  # must be chainable
 
 

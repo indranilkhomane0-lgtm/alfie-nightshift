@@ -453,6 +453,61 @@ def append_entry(payload: dict) -> dict:
     return entry
 
 
+def candidate_payload(meta: dict) -> dict:
+    """MODEL_CANDIDATE payload for one candidate's meta.json. The
+    top-level code_version/strategy_version append_entry() adds are the
+    publish-time values; the training-time ones are in data."""
+    h = meta["hash"]
+    return {
+        "type": "MODEL_CANDIDATE",
+        "status": "PENDING_APPROVAL",
+        "description": (
+            f"Meta-model candidate {h[:12]} written by an automatic retrain "
+            f"(cycle {meta.get('cycle_id')}): n_train={meta.get('n_train')}, "
+            f"labeled dates={meta.get('n_labeled_dates')}, cross-validated "
+            f"AUC={meta.get('cv_auc', 0.0):.3f}, R²={meta.get('cv_r2', 0.0):.3f}. "
+            f"Not in use: it ranks (in shadow only) only after a person "
+            f"approves it with nightshift/approve_model.py, which chains "
+            f"MODEL_APPROVED. The published order is GT-Score regardless."
+        ),
+        "data": {
+            "hash": h,
+            "cv_auc": meta.get("cv_auc"),
+            "cv_r2": meta.get("cv_r2"),
+            "n_train": meta.get("n_train"),
+            "n_labeled_dates": meta.get("n_labeled_dates"),
+            "code_version": meta.get("code_version"),
+            "code_dirty": meta.get("code_dirty"),
+            "strategy_version": meta.get("strategy_version"),
+            "cycle_id": meta.get("cycle_id"),
+            "manifest_sha256": meta.get("manifest_sha256"),
+            "created_at_utc": meta.get("created_at_utc"),
+        },
+    }
+
+
+def publish_candidates() -> int:
+    from nightshift.meta_model import (CANDIDATES_DIR, chained_model_hashes,
+                                       list_candidates, verify_candidate)
+    chained = set(chained_model_hashes("MODEL_CANDIDATE", CHAIN_PATH))
+    if CANDIDATES_DIR.is_dir():
+        for d in sorted(CANDIDATES_DIR.iterdir()):
+            if d.is_dir() and not d.name.startswith(".") and verify_candidate(d.name) is None:
+                print(f"candidate {d.name[:12]}: does not verify (bytes do not "
+                      f"hash to its name, or files missing) -- NOT chained")
+    n = 0
+    for meta in list_candidates():
+        if meta["hash"] in chained:
+            continue
+        entry = append_entry(candidate_payload(meta))
+        n += 1
+        print(f"chained MODEL_CANDIDATE {meta['hash'][:12]}: "
+              f"{entry['entry_hash'][:16]}…  (prev {entry['prev_hash'][:16]}…)")
+    if n == 0:
+        print("no new meta-model candidates -- nothing to publish")
+    return 0
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--report", help="Path to tonight's signal/brief JSON")
@@ -482,6 +537,15 @@ def main() -> int:
              "happened this run.",
     )
     ap.add_argument(
+        "--candidates",
+        action="store_true",
+        help="Chain a MODEL_CANDIDATE entry (status PENDING_APPROVAL) for "
+             "every valid meta-model candidate in nightshift/models/"
+             "candidates/ not yet on the chain. Idempotent: a candidate is "
+             "chained once. A directory whose bytes no longer hash to its "
+             "name is reported and never chained. Approves nothing.",
+    )
+    ap.add_argument(
         "--data",
         metavar="JSON",
         help="Optional structured data for a --methodology entry, as a JSON "
@@ -495,6 +559,9 @@ def main() -> int:
     if args.data and not args.methodology:
         print("error: --data is only valid alongside --methodology", file=sys.stderr)
         return 2
+
+    if args.candidates:
+        return publish_candidates()
 
     if args.methodology:
         payload = {
@@ -577,8 +644,8 @@ def main() -> int:
         payload["input_window"] = input_window(Path(args.brief).name)
     else:
         if not args.report:
-            print("error: --report, --brief, --failed, --methodology, or "
-                  "--graduation required", file=sys.stderr)
+            print("error: --report, --brief, --failed, --methodology, "
+                  "--graduation, or --candidates required", file=sys.stderr)
             return 2
         payload = json.loads(Path(args.report).read_text())
         payload["type"] = payload.get("type", "NIGHTLY_BRIEF")

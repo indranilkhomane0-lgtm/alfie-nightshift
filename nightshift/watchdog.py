@@ -94,6 +94,12 @@ GRADUATION_NOTIFIED_PATH, written only after a CONFIRMED ntfy delivery,
 so a transient delivery failure retries the next night instead of
 silently giving up on the one notification this exists to guarantee.
 
+Pending-candidate ping, as of the approval gate (chain entries
+552/553): _report_pending_candidates() sends one urgent off-machine
+notification per MODEL_CANDIDATE entry that has no MODEL_APPROVED
+entry, the same way as the graduation notice and with the same
+confirmed-delivery marker discipline (nightshift/logs/.candidate_notified).
+
 Usage (called by launchd, see com.alfie.nightshift.watchdog.plist):
     python3 nightshift/watchdog.py
 """
@@ -588,6 +594,56 @@ def _report_graduation(entries: list[dict]) -> None:
             log(f"could not write graduation-notified marker (non-fatal, will retry): {exc}")
 
 
+CANDIDATE_NOTIFIED_PATH = ROOT / "nightshift" / "logs" / ".candidate_notified"
+
+
+def pending_candidates(entries: list[dict]) -> list[dict]:
+    """MODEL_CANDIDATE entries (nightshift/publish_chain.py --candidates)
+    whose hash has no MODEL_APPROVED entry, in chain order."""
+    approved = {e.get("payload", {}).get("data", {}).get("hash")
+                for e in entries
+                if e.get("payload", {}).get("type") == "MODEL_APPROVED"}
+    return [e for e in entries
+            if e.get("payload", {}).get("type") == "MODEL_CANDIDATE"
+            and e.get("payload", {}).get("data", {}).get("hash") not in approved]
+
+
+def _report_pending_candidates(entries: list[dict]) -> None:
+    """One off-machine ping per meta-model candidate awaiting approval,
+    the same way as the graduation notice: urgent, sent once, the
+    marker written only after a CONFIRMED delivery so a failed delivery
+    retries on the next watchdog run. The marker holds one notified hash
+    per line. Never raises: a fault here must not cost tonight's
+    missed-night and push checks below it in main()."""
+    try:
+        try:
+            notified = set(CANDIDATE_NOTIFIED_PATH.read_text().split())
+        except FileNotFoundError:
+            notified = set()
+        for e in pending_candidates(entries):
+            data = e.get("payload", {}).get("data", {})
+            h = data.get("hash") or ""
+            if not h or h in notified:
+                continue
+            msg = (
+                f"Meta-model candidate {h[:12]} awaiting your approval. "
+                f"n_train={data.get('n_train')} cv_auc={data.get('cv_auc')} "
+                f"cv_r2={data.get('cv_r2')}. Not in use until approved. "
+                f"Approve by hand: nightshift/approve_model.py <full hash>."
+            )
+            delivered, detail = notify_offmachine(
+                "Night Shift MODEL CANDIDATE", msg, priority="urgent")
+            log(f"{'ntfy delivered' if delivered else 'ntfy FAILED'} — candidate "
+                f"{h[:12]} pending approval — {detail}")
+            if delivered:
+                CANDIDATE_NOTIFIED_PATH.parent.mkdir(parents=True, exist_ok=True)
+                with CANDIDATE_NOTIFIED_PATH.open("a") as f:
+                    f.write(h + "\n")
+                notified.add(h)
+    except Exception as exc:
+        log(f"pending-candidate check failed (non-fatal, will retry): {exc!r}")
+
+
 def _report_credential_status() -> bool:
     """Runs check_credential_expiry(), logs the result, and alerts for
     anything other than 'ok'. Three distinct alert wordings on purpose --
@@ -620,6 +676,7 @@ def main() -> int:
         chain_entries = _load_chain_entries()
         audit_ok = _report_audit_regressions(chain_entries)
         _report_graduation(chain_entries)
+        _report_pending_candidates(chain_entries)
 
         today = datetime.now(IST).date()  # display only below -- see MISSED_THRESHOLD_HOURS
         entry = last_entry()

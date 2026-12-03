@@ -177,11 +177,14 @@ def cmd_demo(args):
                             cfg["wfo_max_dd"]*float(rng.uniform(0.5,1.2)),
                             cfg["wfo_n_trades"],decay,surv,"demo seed")
     log.info("Training meta-model …")
-    mm = get_meta_model(); ok = mm.train(force=True)
-    if ok:
-        log.info("Trained — AUC=%.3f  R²=%.3f", mm._cv_clf, mm._cv_reg)
+    # fit(), not train(): a demo fit on synthetic rows is shown here and
+    # discarded -- never written as a meta-model candidate, so it can
+    # never be chained or approved (nightshift/meta_model.py).
+    fit = get_meta_model().fit(force=True)
+    if fit:
+        log.info("Fitted (demo, discarded) — AUC=%.3f  R²=%.3f", fit.cv_clf, fit.cv_reg)
         print("\n── Feature importances ─────────────────────────────────────────")
-        for f,v in mm.top_features(10):
+        for f,v in list(fit.feature_importances().items())[:10]:
             print(f"  {f:35s}  {v:.4f}  {'█'*int(v*60)}")
     log.info("\nRunning full cycle …")
     brief = Path(NightShiftCycle(

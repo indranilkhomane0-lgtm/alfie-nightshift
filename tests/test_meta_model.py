@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """
-Tests for nightshift/meta_model.py's should_retrain() gate fix and the
-nightshift/cycle.py Stage-6 graduation-sidecar pattern it feeds.
+Tests for nightshift/meta_model.py's should_retrain() gate fix, and for
+train() writing a candidate (never a live model) since the approval gate.
+The approval gate's own tests are in tests/test_approval_gate.py.
 
 Covers the structural defect disclosed on the chain: should_retrain()'s
 pre-training branch used to gate on labeled_date_count()/corpus_size(),
@@ -82,20 +83,18 @@ class ShouldRetrainGateTest(unittest.TestCase):
         root = Path(self._tmp.name)
         self.db_path = root / "corpus.db"
         self.pred_path = root / "predictions.jsonl"
-        self.model_path = root / "meta_model.pkl"
         self.pred_path.write_text("")
         self._patches = [
             mock.patch.object(nsdb, "DB_PATH", self.db_path),
             mock.patch.object(nsdb, "PREDICTIONS_PATH", self.pred_path),
-            # Every test() call below that succeeds hits _save(), which
-            # writes MODEL_PATH unconditionally. Unpatched, this class
-            # wrote straight through to the real nightshift/meta_model.pkl
-            # (confirmed by filesystem birth-time: 2026-10-09 22:52:58,
-            # matching when this file was first written) -- the root
-            # cause of should_retrain()'s "was_trained already True"
-            # defect disclosed on the chain. Patched here, not per-test,
-            # so no test in this class can reintroduce the gap by omission.
-            mock.patch.object(mm, "MODEL_PATH", self.model_path),
+            # Every train() call below that succeeds writes a candidate.
+            # The old unpatched MODEL_PATH here wrote straight through to
+            # the real nightshift/meta_model.pkl (entry 429); the gate's
+            # three paths are patched here, not per-test, so no test in
+            # this class can write a real candidate or read a real approval.
+            mock.patch.object(mm, "CANDIDATES_DIR", root / "candidates"),
+            mock.patch.object(mm, "APPROVALS_DIR", root / "approvals"),
+            mock.patch.object(mm, "CHAIN_PATH", root / "chain.jsonl"),
         ]
         for p in self._patches:
             p.start()
@@ -131,18 +130,17 @@ class ShouldRetrainGateTest(unittest.TestCase):
         meta = MetaModel()
         self.assertTrue(meta.should_retrain(cycle_id=1))
 
-    def test_graduation_actually_trains_against_synthetic_corpus(self):
+    def test_open_gate_trains_a_candidate_not_a_live_model(self):
         """Not just that the gate opens -- that train() itself, called
-        because the gate opened, actually succeeds and flips _trained."""
+        because the gate opened, succeeds. Since the approval gate it
+        writes a candidate and leaves the model in use untouched."""
         self._seed(30)
         meta = MetaModel()
         self.assertTrue(meta.should_retrain(cycle_id=1))
-        was_trained = meta._trained
-        ok = meta.train()
-        self.assertTrue(ok)
-        self.assertFalse(was_trained)
-        self.assertTrue(meta._trained)
-        self.assertEqual(meta._n_train, 30)
+        h = meta.train()
+        self.assertTrue(mm.is_model_hash(h))
+        self.assertEqual(mm.verify_candidate(h)["n_train"], 30)
+        self.assertFalse(meta._trained, "a candidate is never live without approval")
 
     def test_gate_no_longer_depends_on_dead_corpus_survived_path(self):
         """The actual regression test: labeled_date_count()/corpus_size()
@@ -168,11 +166,13 @@ class ShouldRetrainGateTest(unittest.TestCase):
         and confirm growth alone triggers it."""
         self._seed(30)
         meta = MetaModel()
-        meta.train()
-        self.assertEqual(meta._n_train, 30)
-
-        self._seed(36)  # +6 rows = +20% growth over the trained 30
+        h = meta.train()
+        self.assertEqual(mm.verify_candidate(h)["n_train"], 30)
         from nightshift.config import META_RETRAIN_EVERY
+        self.assertFalse(meta.should_retrain(META_RETRAIN_EVERY + 1),
+                         "no growth since the newest candidate: no retrain off-cadence")
+
+        self._seed(36)  # +6 rows = +20% growth over the newest candidate's 30
         non_cadence_cycle_id = META_RETRAIN_EVERY + 1  # not a multiple of it
         self.assertNotEqual(non_cadence_cycle_id % META_RETRAIN_EVERY, 0)
         self.assertTrue(meta.should_retrain(non_cadence_cycle_id),
@@ -189,56 +189,27 @@ class ShouldRetrainGateTest(unittest.TestCase):
         meta = MetaModel()
         self.assertTrue(meta.should_retrain(cycle_id=1),
                          "the date-count gate alone doesn't check class balance")
-        was_trained = meta._trained
         ok = meta.train()
         self.assertFalse(ok, "train() must refuse a single-class corpus")
-        self.assertFalse(was_trained)
         self.assertFalse(meta._trained, "must remain in fallback, not half-graduated")
+        self.assertEqual(mm.list_candidates(), [], "a refused fit writes no candidate")
 
         ranked = meta.rank([{"config_id": "x"}], regime_state=1, gt_scores=[0.42])
         self.assertFalse(ranked[0].score.model_active)
         self.assertEqual(ranked[0].score.rank_score, 0.42)
 
-    def test_transition_only_sidecar_pattern_does_not_refire_on_retrain(self):
-        """Reproduces cycle.py Stage 6's exact guard
-        (`if ok and not was_trained`) against a real MetaModel across
-        two simulated nights: night 1 graduates and would write the
-        sidecar; night 2 is a routine retrain (already trained) and
-        must NOT re-enter that branch, even though train() succeeds
-        again and should_retrain() fires again."""
-        from nightshift.cycle import _write_graduation_sidecar
+    def test_retrain_on_unchanged_rows_is_the_same_candidate(self):
+        """A cadence retrain on rows that have not changed produces the
+        same bytes, so the same hash: one candidate, chained once (the
+        graduation sidecar this replaces is gone -- cycle.py no longer
+        has a fallback -> trained moment to detect)."""
         self._seed(30)
-        meta = MetaModel()
-
-        with tempfile.TemporaryDirectory() as sidecar_tmp:
-            sidecar_path = Path(sidecar_tmp) / "meta_model_graduation.json"
-            with mock.patch("nightshift.cycle.GRADUATION_SIDECAR_PATH", sidecar_path):
-                # Night 1: graduation.
-                self.assertTrue(meta.should_retrain(cycle_id=1))
-                was_trained = meta._trained
-                ok = meta.train()
-                if ok and not was_trained:
-                    _write_graduation_sidecar(1, meta)
-                self.assertTrue(sidecar_path.exists(), "night 1 must write the sidecar")
-                first_write_content = sidecar_path.read_text()
-                sidecar_path.unlink()  # simulate publish_chain.py --graduation consuming it
-
-                # Night 2: more data arrives, a routine retrain fires
-                # (growth trigger), but the model was ALREADY trained
-                # going in -- must not write a second graduation sidecar.
-                self._seed(36)
-                from nightshift.config import META_RETRAIN_EVERY
-                non_cadence_cycle_id = META_RETRAIN_EVERY + 1
-                self.assertTrue(meta.should_retrain(non_cadence_cycle_id))
-                was_trained = meta._trained
-                self.assertTrue(was_trained, "night 2 must start already-trained")
-                ok = meta.train()
-                self.assertTrue(ok, "a routine retrain should still succeed")
-                if ok and not was_trained:
-                    _write_graduation_sidecar(non_cadence_cycle_id, meta)
-                self.assertFalse(sidecar_path.exists(),
-                                  "a routine retrain must never re-write the graduation sidecar")
-        self.assertIn('"first_training":true', first_write_content.replace(" ", ""))
+        h1 = MetaModel().train()
+        h2 = MetaModel().train()
+        self.assertEqual(h1, h2)
+        self.assertEqual([c["hash"] for c in mm.list_candidates()], [h1])
+        import nightshift.cycle as cycle
+        self.assertFalse(hasattr(cycle, "_write_graduation_sidecar"))
 
 
 if __name__ == "__main__":

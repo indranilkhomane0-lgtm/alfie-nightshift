@@ -13,7 +13,8 @@ from nightshift.db import (init_db, log_cycle_start, log_cycle_end,
 from nightshift.regime_engine import RegimeEngine, compute_hmm_features
 from nightshift.wfo_engine import WFOEngine
 from nightshift.mc_gate import run_mc_gates
-from nightshift.meta_model import get_meta_model, rank_by_gt_score
+from nightshift.meta_model import (get_meta_model, rank_by_gt_score,
+    list_candidates, chained_model_hashes)
 from nightshift.brief_guard import assert_not_chained, write_brief
 from nightshift.archive_ohlcv import archive_closed_bars
 from core.bar_calendar import is_utc_daily_bar_complete
@@ -23,13 +24,12 @@ from nightshift.derivatives import get_all_signals_with_status
 
 log = logging.getLogger(__name__)
 
-# Sidecar for publish_chain.py --graduation, written only on the one
-# fallback->trained transition, never on a routine retrain. Read and
-# cleared by that command in the same run_and_publish.sh invocation --
-# see _write_graduation_sidecar()'s docstring for the run_id-binding
-# discipline this mirrors from the PIPELINE_FAILURE sidecar (chain
-# entries 285/286).
-GRADUATION_SIDECAR_PATH = LOG_DIR / "meta_model_graduation.json"
+# No graduation sidecar any more. The one fallback -> trained transition
+# happened on 2026-10-19 (entry 432), and since the approval gate a
+# retrain writes a candidate (chained as MODEL_CANDIDATE by
+# publish_chain.py --candidates), never a live model -- there is no
+# "became trained" moment for cycle.py to detect. publish_chain.py
+# --graduation stays in run_and_publish.sh and finds no sidecar.
 
 # ── Real Binance OHLCV fetcher ────────────────────────────────────────────────
 
@@ -80,48 +80,6 @@ def load_derivatives_signals(asset: str) -> dict:
     return {"funding_rate":0.01,"oi_trend_7d":0.02,"exchange_flow_7d":-0.01,
             "longshort_ratio":0.52,"btc_dominance_delta":0.0}
 
-def _write_graduation_sidecar(cycle_id, meta) -> None:
-    """Written only on the meta-model's one fallback -> trained
-    transition -- the caller (_stages(), Stage 6) checks
-    `ok and not was_trained` before calling this, so a routine retrain
-    on an already-trained model never reaches here. Best-effort, never
-    raises: a failure writing this sidecar must never affect tonight's
-    cycle, same philosophy as every other sidecar in this pipeline.
-
-    run_id: run_and_publish.sh exports ALFIE_RUN_ID once per invocation,
-    inherited here and by the publish_chain.py --graduation call that
-    follows in the same shell. Stamping it lets the reader require
-    same-run, not just same-day, before trusting this sidecar --
-    chain entries 285/286 are what a same-day-only check already cost
-    this project once, for the PIPELINE_FAILURE sidecar; this one is
-    built with that binding from day one rather than added after an
-    incident.
-
-    gate_counter_name/gate_counter_value record WHICH counter actually
-    opened the gate and at what value, deliberately not hardcoded --
-    should_retrain()'s pre-training branch is the only caller that can
-    produce this transition, and it currently reads
-    labeled_prediction_date_count(); if that ever changes again, this
-    sidecar should keep naming the real counter, not a stale one."""
-    try:
-        GRADUATION_SIDECAR_PATH.parent.mkdir(parents=True, exist_ok=True)
-        GRADUATION_SIDECAR_PATH.write_text(json.dumps({
-            "cycle_id": cycle_id,
-            "date": str(date.today()),
-            "first_training": True,
-            "n_train": meta._n_train,
-            "cv_auc": meta._cv_clf,
-            "cv_r2": meta._cv_reg,
-            "gate_counter_name": "labeled_prediction_date_count",
-            "gate_counter_value": labeled_prediction_date_count(),
-            "feature_importances": meta.feature_importances(),
-            "written_at_utc": datetime.now(timezone.utc).isoformat(),
-            "run_id": os.environ.get("ALFIE_RUN_ID", "unknown"),
-        }))
-        log.info("  Graduation sidecar written -> %s", GRADUATION_SIDECAR_PATH)
-    except Exception as exc:
-        log.warning("could not write graduation sidecar (non-fatal): %s", exc)
-
 # ── Brief formatter ───────────────────────────────────────────────────────────
 
 def _apply_ranking(ranked, mc_passed, cfg_dicts):
@@ -152,16 +110,34 @@ def _published_and_shadow(meta, cfg_dicts, regime_state, gt_scores):
 
 
 def _model_info(meta) -> dict | None:
+    """The approved model that ranked in shadow tonight, or None. hash
+    names it (nightshift/meta_model.py approved_model_hash()): before the
+    approval gate no night's model was identified by hash."""
     if not meta._trained:
         return None
-    return {"n_train": meta._n_train, "cv_auc": meta._cv_clf, "cv_r2": meta._cv_reg}
+    return {"n_train": meta._n_train, "cv_auc": meta._cv_clf, "cv_r2": meta._cv_reg,
+            "hash": meta._model_hash}
 
 
-def _ranking_record(published_scores, shadow, model_info) -> dict:
+def _unapproved_candidates() -> list[str]:
+    """Hashes of valid candidates with no MODEL_APPROVED on the chain."""
+    approved = set(chained_model_hashes("MODEL_APPROVED"))
+    return [c["hash"] for c in list_candidates() if c["hash"] not in approved]
+
+
+def _ranking_record(published_scores, shadow, model_info, unapproved=None) -> dict:
     """Both orderings, in full, for the chained NIGHTLY_BRIEF payload
     (nightshift/publish_chain.py --brief), so they can be compared later
-    without re-running anything."""
+    without re-running anything. model_gate names the model that ranked
+    in shadow tonight (approved_model_hash, None = no shadow ranking)
+    and the candidates not approved -- what core/verify_chain.py reports
+    per night."""
     return {
+        "model_gate": {
+            "approved_model_hash": (model_info or {}).get("hash"),
+            "unapproved_candidates": list(unapproved or []),
+            "shadow_requires_approval": True,
+        },
         "published_order": {
             "basis": "gt_score",
             "configs": [{"config_id": ms.config_id, "gt_score": ms.rank_score}
@@ -182,7 +158,7 @@ def _ranking_record(published_scores, shadow, model_info) -> dict:
 
 
 def _brief(cycle_id, regime, top_configs, monitor_statuses, meta_scores,
-           corpus_n, duration, shadow=None, model_info=None):
+           corpus_n, duration, shadow=None, model_info=None, unapproved=None):
     now   = datetime.utcnow().strftime("%Y-%m-%d %H:%M UTC")
     lines = [
         "="*68,
@@ -203,12 +179,16 @@ def _brief(cycle_id, regime, top_configs, monitor_statuses, meta_scores,
             f"  Shadow only, untrained-quality: n={model_info['n_train']}, "
             f"cross-validated AUC={model_info['cv_auc']:.3f}, R²={model_info['cv_r2']:.3f}.",
             "  No demonstrated skill. Its ranking is recorded below, not used.",
+            f"  Approved model: {(model_info.get('hash') or '?')[:12]}",
             f"  Labeled corpus: {corpus_n} distinct dates",
         ]
     else:
         lines += [
             "── META-MODEL ──────────────────────────────────────────────────────",
-            f"  Untrained. Labeled corpus: {corpus_n} distinct dates.",
+            "  No approved model: shadow ranking off.",
+            f"  Candidates awaiting approval: {len(unapproved or [])}"
+            + (f" ({', '.join(h[:12] for h in unapproved)})" if unapproved else ""),
+            f"  Labeled corpus: {corpus_n} distinct dates.",
         ]
     lines += [
         "",
@@ -363,14 +343,20 @@ class NightShiftCycle:
         # Stage 6 — meta-model ranking
         log.info("Stage 6/7: Meta-model ranking …")
         if self.meta.should_retrain(self.cycle_id):
-            was_trained = self.meta._trained
-            ok = self.meta.train()
-            if ok:
-                log.info("  Retrained — AUC=%.3f R²=%.3f",
-                         self.meta._cv_clf, self.meta._cv_reg)
-                if not was_trained:
-                    log.info("  Meta-model graduated: fallback -> trained")
-                    _write_graduation_sidecar(self.cycle_id, self.meta)
+            h = self.meta.train(cycle_id=self.cycle_id)
+            if h:
+                c = self.meta._last_candidate or {}
+                log.info("  Retrained — candidate %s (n=%s AUC=%.3f R²=%.3f), "
+                         "PENDING_APPROVAL; model in use unchanged",
+                         h[:12], c.get("n_train"), c.get("cv_auc", 0.0),
+                         c.get("cv_r2", 0.0))
+        unapproved = _unapproved_candidates()
+        if self.meta._trained:
+            log.info("  Shadow ranking: approved model %s (n=%d)",
+                     self.meta._model_hash[:12], self.meta._n_train)
+        else:
+            log.info("  Shadow ranking: off -- no approved model "
+                     "(%d candidate(s) awaiting approval)", len(unapproved))
         cfg_dicts = []
         for res in mc_passed:
             ds  = signals.get(res.asset, {})
@@ -418,7 +404,8 @@ class NightShiftCycle:
         duration   = time.time() - t0
         brief_text = _brief(self.cycle_id, regime, top3, monitor_statuses,
                             top3m, labeled_prediction_date_count(), duration,
-                            shadow=shadow, model_info=model_info)
+                            shadow=shadow, model_info=model_info,
+                            unapproved=unapproved)
         brief_path = str(BRIEF_DIR / f"brief_{self.cycle_id}.txt")
         write_brief(brief_path, brief_text)
 
@@ -432,7 +419,7 @@ class NightShiftCycle:
         ), encoding="utf-8")
         # Sidecar for publish_chain.py: published and shadow orderings.
         Path(brief_path).with_suffix(".ranking.json").write_text(json.dumps(
-            _ranking_record(meta_scores, shadow, model_info),
+            _ranking_record(meta_scores, shadow, model_info, unapproved),
             sort_keys=True, indent=2,
         ), encoding="utf-8")
 
