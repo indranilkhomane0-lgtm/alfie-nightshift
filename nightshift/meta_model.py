@@ -118,7 +118,7 @@ def chained_model_hashes(entry_type: str, chain_path=None) -> list[str]:
 
 def approval_is_valid(h, approvals_dir=None, candidates_dir=None,
                       approved_on_chain=None) -> bool:
-    """All four, or the model is not approved:
+    """All three, or the model is not approved:
       1. APPROVALS_DIR/<h>.approved exists and is JSON naming hash h;
       2. the candidate CANDIDATES_DIR/<h>/ exists and still hashes to h;
       3. a MODEL_APPROVED entry for h is on the chain.
@@ -157,6 +157,14 @@ def approved_model_hash(approvals_dir=None, candidates_dir=None, chain_path=None
     return None
 
 
+def _sklearn_version() -> str:
+    """Recorded in each candidate's meta.json. The candidate hash covers
+    pickled scikit-learn objects, so a different scikit-learn can give a
+    different hash for the same training rows (requirements.txt pins it)."""
+    import sklearn
+    return sklearn.__version__
+
+
 @dataclass
 class FitResult:
     """One fit, held in memory only. Nothing ranks with it: train()
@@ -193,6 +201,7 @@ def write_candidate(fit: "FitResult", cycle_id=None, candidates_dir=None) -> str
         "code_version": code_version, "code_dirty": code_dirty,
         "strategy_version": _strategy_version(),
         "cycle_id": cycle_id,
+        "sklearn_version": _sklearn_version(),
         "manifest_sha256": hashlib.sha256(manifest).hexdigest(),
         "created_at_utc": datetime.now(timezone.utc).isoformat(),
     }
@@ -493,8 +502,17 @@ class MetaModel:
                      "(%d candidate(s) not approved)", n_pending)
             return False
         try:
-            with open(CANDIDATES_DIR / h / CANDIDATE_MODEL_FILE, "rb") as f:
-                d = pickle.load(f)
+            # Read once, check those bytes against h, and unpickle the
+            # same bytes -- never a second read of model.pkl after the
+            # check (approved_model_hash() verified an earlier read).
+            d_dir = CANDIDATES_DIR / h
+            mb = (d_dir / CANDIDATE_MODEL_FILE).read_bytes()
+            nb = (d_dir / CANDIDATE_MANIFEST_FILE).read_bytes()
+            if candidate_hash(mb, nb) != h:
+                log.warning("approved meta-model %s changed on disk after it "
+                            "was verified -- not loaded, shadow ranking off", h[:12])
+                return False
+            d = pickle.loads(mb)
             self._clf=d["clf"]; self._reg=d["reg"]
             self._n_train=d.get("n_train",0)
             self._cv_clf=d.get("cv_clf",0.0); self._cv_reg=d.get("cv_reg",0.0)

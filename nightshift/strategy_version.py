@@ -76,6 +76,20 @@ in, with the causal link:
                            shaped context_hash/context_start/context_end
                            (provenance metadata) and was traced out. It is
                            the only file on this list outside nightshift/.
+  approve_model.py        -- added with the meta-model approval gate
+                           (generation 14), under the bar as amended in
+                           chain entry 553: a guard that controls which
+                           model state can affect chained output is a
+                           frozen-surface change. It is the only writer
+                           of approvals, so its refusals (terminal only,
+                           run lock, hash retyped, candidate chained) ARE
+                           the gate; loosening one must move the hash.
+                           Not call-determining: approval permits the
+                           shadow ranking only. Deliberately NOT added
+                           with it, as the generation-14 entry states:
+                           publish_chain.py (--candidates chains
+                           candidates; it never approves or loads one)
+                           and core/verify_chain.py (reads and reports).
 
 Traced out (confirmed non-causal, not merely deprioritised):
   live_monitor.py, db.py -- stamp() runs on every mc_passed config
@@ -114,6 +128,7 @@ ROOT = Path(__file__).resolve().parent.parent
 # belongs on the chain, not a routine edit.
 STRATEGY_VERSION_FILES = [
     "core/bar_calendar.py",
+    "nightshift/approve_model.py",
     "nightshift/brief_guard.py",
     "nightshift/config.py",
     "nightshift/cycle.py",

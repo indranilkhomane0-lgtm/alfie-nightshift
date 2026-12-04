@@ -38,8 +38,9 @@ nightshift/logs/ots_confirmed.index
 # nightly run (backed up, content-addressed: each directory's name is the
 # sha256 its own files hash to), and so is the archive of model files that
 # predate the gate (nightshift/models/archive/<sha256 of the file>.pkl).
-# Both need re-including past the *.pkl rule above. Approval files stay
-# local; each approval is chained as MODEL_APPROVED.
+# Both need re-including past the *.pkl rule above. Approval files in
+# nightshift/approvals/ are tracked too: approve_model.py's closing
+# instructions commit each one with its MODEL_APPROVED entry, so an
+# approval survives the loss of this machine.
 !nightshift/models/archive/*.pkl
 !nightshift/models/candidates/*/model.pkl
-nightshift/approvals/

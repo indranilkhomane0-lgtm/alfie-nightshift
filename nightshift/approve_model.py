@@ -13,8 +13,10 @@ The only way a model becomes approved (chain entries 552/553). It:
   4. prints the candidate's metrics and asks for the full hash again;
      anything but an exact match refuses and writes nothing;
   5. writes nightshift/approvals/<hash>.approved, then chains a
-     MODEL_APPROVED entry. If the chain write fails, the approval file is
-     removed again, so the two never disagree.
+     MODEL_APPROVED entry. If the chain write raises, it re-reads the
+     chain and reports what was actually written: if a MODEL_APPROVED
+     for <hash> landed anyway, the approval file is kept (file and chain
+     agree); if not, the file is removed. Either way it exits 1.
 
 Approval permits the SHADOW ranking only. The published order stays
 GT-Score (nightshift/cycle.py _published_and_shadow()); promoting a
@@ -28,7 +30,11 @@ publish the entry the same way as any other hand-made entry:
 
     ./venv/bin/python nightshift/approve_model.py <hash>
     ./venv/bin/python nightshift/anchor_ots.py
-    git add reports/chain.jsonl reports/ots/ && git commit && git push
+    git add reports/chain.jsonl reports/ots/ nightshift/approvals/
+    git commit && git push
+
+This file is on the frozen surface (nightshift/strategy_version.py,
+generation 14): changing any refusal moves strategy_version.
 """
 import json
 import sys
@@ -73,6 +79,44 @@ def approved_payload(meta: dict, candidate_entry: int | None) -> dict:
             "scope": "shadow ranking only; published order stays GT-Score",
         },
     }
+
+
+def _after_failed_chain_write(h, approval_path, chain_path, lines_before, exc) -> int:
+    """append_entry() raised. Do not guess what happened: re-read the
+    chain and report exactly what is on it now, then make the approval
+    file agree with it."""
+    print(f"ERROR: chaining MODEL_APPROVED raised {exc!r}", file=sys.stderr)
+    try:
+        lines = chain_path.read_text().splitlines()
+    except Exception as e:
+        print(f"Could not re-read {chain_path} ({e!r}). The approval file "
+              f"{approval_path} was KEPT; inspect the chain by hand before "
+              f"doing anything else.", file=sys.stderr)
+        return 1
+    added = lines[lines_before:]
+    print(f"Chain re-read: {lines_before} entries before, {len(lines)} now.",
+          file=sys.stderr)
+    landed = None
+    for i, line in enumerate(added, lines_before + 1):
+        try:
+            p = json.loads(line).get("payload", {})
+            kind = p.get("type")
+        except Exception:
+            p, kind = {}, "UNPARSEABLE LINE"
+        print(f"  entry {i}: {kind}", file=sys.stderr)
+        if kind == "MODEL_APPROVED" and (p.get("data") or {}).get("hash") == h:
+            landed = i
+    if landed is not None:
+        print(f"A MODEL_APPROVED entry for {h[:12]} WAS written (entry "
+              f"{landed}). The approval file {approval_path} was KEPT, so "
+              f"file and chain agree. Check that entry, then anchor and "
+              f"commit as usual.", file=sys.stderr)
+    else:
+        approval_path.unlink(missing_ok=True)
+        print(f"No MODEL_APPROVED entry for {h[:12]} is on the chain. The "
+              f"approval file was removed; {h[:12]} is not approved.",
+              file=sys.stderr)
+    return 1
 
 
 def _candidate_entry_number(h: str, chain_path: Path) -> int | None:
@@ -141,18 +185,18 @@ def main(argv=None, stdin=None, input_fn=input) -> int:
             f.write(json.dumps(record, sort_keys=True, indent=2) + "\n")
     except FileExistsError:
         return _refuse(f"{approval_path} already exists; inspect it by hand.")
+    candidate_entry = _candidate_entry_number(h, chain_path)
+    lines_before = len(chain_path.read_text().splitlines())
     try:
-        entry = publish_chain.append_entry(
-            approved_payload(meta, _candidate_entry_number(h, chain_path)))
+        entry = publish_chain.append_entry(approved_payload(meta, candidate_entry))
     except Exception as exc:
-        approval_path.unlink(missing_ok=True)
-        return _refuse(f"chaining MODEL_APPROVED failed ({exc!r}); the approval "
-                       f"file was removed again.")
+        return _after_failed_chain_write(h, approval_path, chain_path,
+                                         lines_before, exc)
     print(f"approved: {approval_path}")
     print(f"chained MODEL_APPROVED {entry['entry_hash'][:16]}…  "
           f"(prev {entry['prev_hash'][:16]}…)")
     print("Next: ./venv/bin/python nightshift/anchor_ots.py, then commit "
-          "reports/chain.jsonl reports/ots/ and push.")
+          "reports/chain.jsonl reports/ots/ nightshift/approvals/ and push.")
     return 0
 
 

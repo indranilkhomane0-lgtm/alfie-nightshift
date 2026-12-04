@@ -20,6 +20,8 @@ tests/run_isolated.py, or directly:
 """
 import ast
 import json
+import contextlib
+import io
 import re
 import sys
 import tempfile
@@ -209,6 +211,22 @@ class BadApprovalFallsBackTest(_GateFixture):
         pkl.write_bytes(pkl.read_bytes() + b"x")
         self.assertFalse(self._loaded()[1])
 
+    def test_load_unpickles_the_bytes_it_verified(self):
+        """model.pkl swapped after approved_model_hash() verified it: load()
+        checks the bytes it actually reads, so it refuses."""
+        pkl = self.cand_dir / self.h / "model.pkl"
+        real = mm.approved_model_hash
+
+        def verify_then_swap(*a, **k):
+            h = real(*a, **k)
+            pkl.write_bytes(pkl.read_bytes() + b"x")
+            return h
+
+        with mock.patch.object(mm, "approved_model_hash", side_effect=verify_then_swap):
+            meta, ok = self._loaded()
+        self.assertFalse(ok)
+        self.assertIsNone(meta._model_hash)
+
     def test_hand_made_approval_file_without_chain_entry_falls_back(self):
         h2 = self._candidate(40)
         (self.appr_dir / f"{h2}.approved").write_text(json.dumps({"hash": h2}))
@@ -295,10 +313,37 @@ class ApproveModelRefusesTest(_GateFixture):
 
     def test_failed_chain_write_removes_the_approval_file(self):
         before = _chain_lines(self.chain)
+        err = io.StringIO()
         with mock.patch.object(publish_chain, "append_entry",
-                               side_effect=OSError("disk full")):
+                               side_effect=OSError("disk full")), \
+                contextlib.redirect_stderr(err):
             self.assertEqual(self._approve(self.h)[0], 1)
         self._assert_nothing_written(before)
+        self.assertIn("No MODEL_APPROVED entry", err.getvalue())
+        self.assertIn(f"{len(before)} entries before, {len(before)} now", err.getvalue())
+
+    def test_entry_written_then_error_keeps_the_file_and_says_so(self):
+        """append_entry() wrote the line, then raised (e.g. while stamping).
+        The chain is re-read: the entry is there, so the approval file is
+        kept and file and chain agree -- and the model loads."""
+        real = publish_chain.append_entry
+
+        def write_then_fail(payload):
+            real(payload)
+            raise OSError("stamp failed after write")
+
+        before = _chain_lines(self.chain)
+        err = io.StringIO()
+        with mock.patch.object(publish_chain, "append_entry",
+                               side_effect=write_then_fail), \
+                contextlib.redirect_stderr(err):
+            self.assertEqual(self._approve(self.h)[0], 1)
+        after = _chain_lines(self.chain)
+        self.assertEqual(len(after), len(before) + 1)
+        self.assertEqual(after[-1]["payload"]["type"], "MODEL_APPROVED")
+        self.assertIn(f"WAS written (entry {len(after)})", err.getvalue())
+        self.assertTrue((self.appr_dir / f"{self.h}.approved").exists())
+        self.assertEqual(self._loaded()[0]._model_hash, self.h)
 
 
 class PublishCandidatesTest(_GateFixture):
@@ -328,6 +373,20 @@ class PublishCandidatesTest(_GateFixture):
         pkl.write_bytes(b"not the model")
         publish_chain.publish_candidates()
         self.assertEqual(_chain_lines(self.chain), [])
+
+    def test_candidate_records_the_sklearn_version(self):
+        import sklearn
+        h = self._candidate()
+        self.assertEqual(mm.verify_candidate(h)["sklearn_version"], sklearn.__version__)
+
+    def test_approve_model_is_on_the_frozen_surface(self):
+        from nightshift.strategy_version import STRATEGY_VERSION_FILES
+        self.assertIn("nightshift/approve_model.py", STRATEGY_VERSION_FILES)
+        self.assertIn("nightshift/meta_model.py", STRATEGY_VERSION_FILES)
+        self.assertIn("nightshift/cycle.py", STRATEGY_VERSION_FILES)
+        # stated exclusions (generation-14 entry): reporting/chaining only
+        self.assertNotIn("nightshift/publish_chain.py", STRATEGY_VERSION_FILES)
+        self.assertNotIn("core/verify_chain.py", STRATEGY_VERSION_FILES)
 
     def test_hash_covers_model_bytes_and_manifest(self):
         h = self._candidate(chain_it=False)
