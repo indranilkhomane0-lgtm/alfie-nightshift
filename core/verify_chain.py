@@ -28,8 +28,8 @@ version -- that slice is the only one not mixing multiple code versions
 into one win/loss tally; everything else on this record combines over a
 hundred different versions into a single count.
 
-Thirteen freeze generations are tracked, not one -- see FROZEN_CODE_VERSION,
-FROZEN_STRATEGY_VERSION_V1 through FROZEN_STRATEGY_VERSION_V11, and
+Fourteen freeze generations are tracked, not one -- see FROZEN_CODE_VERSION,
+FROZEN_STRATEGY_VERSION_V1 through FROZEN_STRATEGY_VERSION_V12, and
 FROZEN_STRATEGY_VERSION below. The first
 freeze (chain entry 234) was declared against code_version, the git HEAD
 sha at chain time. That conflates strategy changes with every
@@ -102,8 +102,11 @@ FROZEN_STRATEGY_VERSION_V10. The eleventh (2026-10-26) archived every
 asset's OHLCV every night, producing FROZEN_STRATEGY_VERSION_V11. The
 twelfth (2026-11-27) gave the breakout family its entry signal, on
 closed bars only, and added core/bar_calendar.py to the hashed set,
-producing the current value, FROZEN_STRATEGY_VERSION. All thirteen
-constants and all thirteen filtered
+producing FROZEN_STRATEGY_VERSION_V12. The thirteenth (2026-12-04) put
+the meta-model behind a hand approval gate and added
+nightshift/approve_model.py to the hashed set, producing the current
+value, FROZEN_STRATEGY_VERSION. All fourteen
+constants and all fourteen filtered
 sections stay (GRADING_SLICES below; empty ones collapse to one line
 unless --all-slices): each slice is real history that already happened under
 those terms and does not get erased by the next correction.
@@ -363,9 +366,22 @@ FROZEN_STRATEGY_VERSION_V11 = "a51bc7cc18015cf78a6d90bc13818157cd9fe3c2445128c0c
 # archived bars. core/bar_calendar.py now decides which bars that
 # direction is computed from, so it joins STRATEGY_VERSION_FILES (ten
 # files; versions either side of this boundary do not hash the same
-# surface). mean_rev, momentum and relative unchanged. This is the value
-# that actually governs the freeze from this correction forward.
-FROZEN_STRATEGY_VERSION = "db55146c46be40c039967a7832d18c449311ca83ecf6d643d6a190b8f3402be8"
+# surface). mean_rev, momentum and relative unchanged. Governed the
+# freeze until the thirteenth correction below. Superseded -- kept,
+# filter and all.
+FROZEN_STRATEGY_VERSION_V12 = "db55146c46be40c039967a7832d18c449311ca83ecf6d643d6a190b8f3402be8"
+
+# Thirteenth correction, declared 2026-12-04 (chain entry 556, under the
+# bar as amended in entry 553): the meta-model approval gate.
+# nightshift/meta_model.py and nightshift/cycle.py: a retrain writes a
+# candidate (chained as MODEL_CANDIDATE) and never replaces the model in
+# use; only a candidate approved by hand with nightshift/approve_model.py
+# (MODEL_APPROVED) ranks, and only in shadow. approve_model.py joins
+# STRATEGY_VERSION_FILES (eleven files; versions either side of this
+# boundary do not hash the same surface). No change to how a call is
+# made. This is the value that actually governs the freeze from this
+# correction forward.
+FROZEN_STRATEGY_VERSION = "14e5f338df491cd61f638ba9aed5c0c6fa2966e66122e10c69382699209e0831"
 
 # data key of the METHODOLOGY_CHANGE that disclosed grading-time
 # misattribution and introduced stamped_strategy_version. Located by key,
@@ -607,6 +623,8 @@ def compute_stats(chain_path: Path, ots_dir: Path = OTS_DIR) -> dict:
     frozen_sv10_loss = returns("LOSS", strategy_version=FROZEN_STRATEGY_VERSION_V10)
     frozen_sv11_win = returns("WIN", strategy_version=FROZEN_STRATEGY_VERSION_V11)
     frozen_sv11_loss = returns("LOSS", strategy_version=FROZEN_STRATEGY_VERSION_V11)
+    frozen_sv12_win = returns("WIN", strategy_version=FROZEN_STRATEGY_VERSION_V12)
+    frozen_sv12_loss = returns("LOSS", strategy_version=FROZEN_STRATEGY_VERSION_V12)
     frozen_sv_win = returns("WIN", strategy_version=FROZEN_STRATEGY_VERSION)
     frozen_sv_loss = returns("LOSS", strategy_version=FROZEN_STRATEGY_VERSION)
 
@@ -620,6 +638,7 @@ def compute_stats(chain_path: Path, ots_dir: Path = OTS_DIR) -> dict:
         FROZEN_STRATEGY_VERSION_V9,
         FROZEN_STRATEGY_VERSION_V10,
         FROZEN_STRATEGY_VERSION_V11,
+        FROZEN_STRATEGY_VERSION_V12,
         FROZEN_STRATEGY_VERSION,
     ]
 
@@ -698,6 +717,10 @@ def compute_stats(chain_path: Path, ots_dir: Path = OTS_DIR) -> dict:
         "frozen_strategy_version_v11_return_stats": {
             "win": (*_mean_median(frozen_sv11_win), len(frozen_sv11_win)),
             "loss": (*_mean_median(frozen_sv11_loss), len(frozen_sv11_loss)),
+        },
+        "frozen_strategy_version_v12_return_stats": {
+            "win": (*_mean_median(frozen_sv12_win), len(frozen_sv12_win)),
+            "loss": (*_mean_median(frozen_sv12_loss), len(frozen_sv12_loss)),
         },
         "frozen_strategy_version_return_stats": {
             "win": (*_mean_median(frozen_sv_win), len(frozen_sv_win)),
@@ -814,9 +837,12 @@ GRADING_SLICES = [
     ("strategy_version", FROZEN_STRATEGY_VERSION_V11, "frozen_strategy_version_v11_return_stats",
      "eleventh correction (every asset's OHLCV archived every night; no change "
      "to how a call is made), superseded; kept for history"),
-    ("strategy_version", FROZEN_STRATEGY_VERSION, "frozen_strategy_version_return_stats",
+    ("strategy_version", FROZEN_STRATEGY_VERSION_V12, "frozen_strategy_version_v12_return_stats",
      "twelfth correction (breakout entry signal, closed bars only; "
-     "core/bar_calendar.py added to the frozen surface); current frozen strategy version"),
+     "core/bar_calendar.py added to the frozen surface), superseded; kept for history"),
+    ("strategy_version", FROZEN_STRATEGY_VERSION, "frozen_strategy_version_return_stats",
+     "thirteenth correction (meta-model approval gate; approve_model.py "
+     "added to the frozen surface); current frozen strategy version"),
 ]
 
 # Stamp-time slices: (frozen value, short label). code_version has none --
@@ -833,7 +859,8 @@ STAMP_SLICES = [
     (FROZEN_STRATEGY_VERSION_V9, "ninth correction"),
     (FROZEN_STRATEGY_VERSION_V10, "tenth correction"),
     (FROZEN_STRATEGY_VERSION_V11, "eleventh correction"),
-    (FROZEN_STRATEGY_VERSION, "twelfth correction, current"),
+    (FROZEN_STRATEGY_VERSION_V12, "twelfth correction"),
+    (FROZEN_STRATEGY_VERSION, "thirteenth correction, current"),
 ]
 
 FLAGS_HELP = (
