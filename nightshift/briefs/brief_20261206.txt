@@ -1,0 +1,48 @@
+====================================================================
+  ALFIE — NIGHT SHIFT MORNING BRIEF
+  Cycle #20261206  ·  2026-12-06 00:07 UTC  ·  24s
+====================================================================
+
+── REGIME ─────────────────────────────────────────────────────────
+  0 — LOW-VOL BULL  P=100%  days_in=3  trans_p=15%
+  Size mult: 100%  Vol target: 14% ann
+  Eligible: ['momentum', 'breakout', 'relative']
+
+── META-MODEL ──────────────────────────────────────────────────────
+  No approved model: shadow ranking off.
+  Candidates awaiting approval: 1 (d2d17005190f)
+  Labeled corpus: 32 distinct dates.
+
+── TOP CONFIGURATIONS (published order: GT-Score) ──────────────────
+
+  [1] BTC/USDT_relative_78a4db713776
+      WFO  Sharpe=2.94  Sortino=71.45  MaxDD=-0.0%
+      GT=17.416  stability_σ=n/a
+      MC   G1=2.94 G2=2.48 G3=2.75 G4=2.94 G5_sens=0.47
+      RANK GT-Score=17.416  (published order)  scored=BTC/USDT_relative_78a4db713776
+      Params: {"lookback": 27, "entry_z": 1.854026026981746, "exit_z": 0.5229036201588821, "max_hold_days": 14}
+
+  [2] SOL/USDT_breakout_3a832c00ed08
+      WFO  Sharpe=3.23  Sortino=4.72  MaxDD=-6.1%
+      GT=2.150  stability_σ=1.822
+      MC   G1=3.23 G2=3.13 G3=2.94 G4=3.23 G5_sens=0.01
+      RANK GT-Score=2.150  (published order)  scored=SOL/USDT_breakout_3a832c00ed08
+      Params: {"lookback": 26, "exit_lookback": 5, "max_hold_days": 10}
+
+  [3] SOL/USDT_breakout_bcb8653f53c0
+      WFO  Sharpe=2.40  Sortino=2.57  MaxDD=-6.1%
+      GT=1.482  stability_σ=148.760
+      MC   G1=2.40 G2=2.27 G3=2.09 G4=2.40 G5_sens=0.42
+      RANK GT-Score=1.482  (published order)  scored=SOL/USDT_breakout_bcb8653f53c0
+      Params: {"lookback": 29, "exit_lookback": 11, "max_hold_days": 4}
+
+── LIVE HEALTH ─────────────────────────────────────────────────────
+  No strategies currently deployed.
+
+── ACTION REQUIRED ─────────────────────────────────────────────────
+  Review top config above. Confirm or reject before any live change.
+  System is PAPER-ONLY. No positions executed without your approval.
+
+====================================================================
+  ⚠  NOT FINANCIAL ADVICE. Research and educational use only.
+====================================================================
