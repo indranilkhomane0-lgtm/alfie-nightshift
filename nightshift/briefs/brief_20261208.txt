@@ -1,0 +1,48 @@
+====================================================================
+  ALFIE — NIGHT SHIFT MORNING BRIEF
+  Cycle #20261208  ·  2026-12-08 00:06 UTC  ·  21s
+====================================================================
+
+── REGIME ─────────────────────────────────────────────────────────
+  0 — LOW-VOL BULL  P=100%  days_in=5  trans_p=14%
+  Size mult: 100%  Vol target: 14% ann
+  Eligible: ['momentum', 'breakout', 'relative']
+
+── META-MODEL ──────────────────────────────────────────────────────
+  No approved model: shadow ranking off.
+  Candidates awaiting approval: 1 (d2d17005190f)
+  Labeled corpus: 33 distinct dates.
+
+── TOP CONFIGURATIONS (published order: GT-Score) ──────────────────
+
+  [1] ETH/USDT_momentum_00bb015a889f
+      WFO  Sharpe=4.21  Sortino=13.94  MaxDD=-4.9%
+      GT=4.063  stability_σ=n/a
+      MC   G1=4.21 G2=4.10 G3=3.74 G4=4.21 G5_sens=0.66
+      RANK GT-Score=4.063  (published order)  scored=ETH/USDT_momentum_00bb015a889f
+      Params: {"fast_ma": 40, "slow_ma": 80, "rsi_entry": 48}
+
+  [2] ETH/USDT_momentum_7e3c9402c7ae
+      WFO  Sharpe=4.13  Sortino=13.84  MaxDD=-4.9%
+      GT=4.011  stability_σ=n/a
+      MC   G1=4.13 G2=4.03 G3=3.69 G4=4.13 G5_sens=0.23
+      RANK GT-Score=4.011  (published order)  scored=ETH/USDT_momentum_7e3c9402c7ae
+      Params: {"fast_ma": 34, "slow_ma": 55, "rsi_entry": 55}
+
+  [3] SOL/USDT_breakout_2bd9dc2b5f1b
+      WFO  Sharpe=3.41  Sortino=11.73  MaxDD=-1.0%
+      GT=3.431  stability_σ=n/a
+      MC   G1=3.41 G2=2.89 G3=3.04 G4=3.41 G5_sens=0.55
+      RANK GT-Score=3.431  (published order)  scored=SOL/USDT_breakout_2bd9dc2b5f1b
+      Params: {"lookback": 28, "exit_lookback": 12, "max_hold_days": 4}
+
+── LIVE HEALTH ─────────────────────────────────────────────────────
+  No strategies currently deployed.
+
+── ACTION REQUIRED ─────────────────────────────────────────────────
+  Review top config above. Confirm or reject before any live change.
+  System is PAPER-ONLY. No positions executed without your approval.
+
+====================================================================
+  ⚠  NOT FINANCIAL ADVICE. Research and educational use only.
+====================================================================
