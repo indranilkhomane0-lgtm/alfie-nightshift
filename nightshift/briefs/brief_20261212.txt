@@ -1,0 +1,34 @@
+====================================================================
+  ALFIE — NIGHT SHIFT MORNING BRIEF
+  Cycle #20261212  ·  2026-12-12 00:06 UTC  ·  14s
+====================================================================
+
+── REGIME ─────────────────────────────────────────────────────────
+  2 — CHOPPY / RANGING  P=100%  days_in=9  trans_p=12%
+  Size mult: 50%  Vol target: 8% ann
+  Eligible: ['mean_rev']
+
+── META-MODEL ──────────────────────────────────────────────────────
+  No approved model: shadow ranking off.
+  Candidates awaiting approval: 1 (d2d17005190f)
+  Labeled corpus: 34 distinct dates.
+
+── TOP CONFIGURATIONS (published order: GT-Score) ──────────────────
+
+  [1] SOL/USDT_mean_rev_cd03f424206c
+      WFO  Sharpe=2.31  Sortino=2.45  MaxDD=-1.6%
+      GT=1.414  stability_σ=171.812
+      MC   G1=2.31 G2=1.99 G3=2.17 G4=2.31 G5_sens=0.00
+      RANK GT-Score=1.414  (published order)  scored=SOL/USDT_mean_rev_cd03f424206c
+      Params: {"rsi_low": 17, "rsi_high": 70, "rsi_period": 20, "max_hold_days": 3}
+
+── LIVE HEALTH ─────────────────────────────────────────────────────
+  No strategies currently deployed.
+
+── ACTION REQUIRED ─────────────────────────────────────────────────
+  Review top config above. Confirm or reject before any live change.
+  System is PAPER-ONLY. No positions executed without your approval.
+
+====================================================================
+  ⚠  NOT FINANCIAL ADVICE. Research and educational use only.
+====================================================================
