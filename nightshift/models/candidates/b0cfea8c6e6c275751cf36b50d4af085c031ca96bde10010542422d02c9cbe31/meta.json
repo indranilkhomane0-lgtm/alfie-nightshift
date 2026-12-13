@@ -1,0 +1,14 @@
+{
+  "code_dirty": false,
+  "code_version": "8753ed7339bcafb1f56ac4b778659ae587531268",
+  "created_at_utc": "2026-12-13T00:06:51.712735+00:00",
+  "cv_auc": 0.5452896825396826,
+  "cv_r2": -2.5772206407642897,
+  "cycle_id": 20261213,
+  "hash": "b0cfea8c6e6c275751cf36b50d4af085c031ca96bde10010542422d02c9cbe31",
+  "manifest_sha256": "fd234c46f5c816386f2594dfe05627f948f40edd755e86536307c5e9d70fe843",
+  "n_labeled_dates": 34,
+  "n_train": 177,
+  "sklearn_version": "1.9.0",
+  "strategy_version": "14e5f338df491cd61f638ba9aed5c0c6fa2966e66122e10c69382699209e0831"
+}
