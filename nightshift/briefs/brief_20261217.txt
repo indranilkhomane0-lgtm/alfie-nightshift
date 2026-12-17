@@ -1,0 +1,48 @@
+====================================================================
+  ALFIE — NIGHT SHIFT MORNING BRIEF
+  Cycle #20261217  ·  2026-12-17 00:06 UTC  ·  21s
+====================================================================
+
+── REGIME ─────────────────────────────────────────────────────────
+  0 — LOW-VOL BULL  P=100%  days_in=2  trans_p=10%
+  Size mult: 100%  Vol target: 14% ann
+  Eligible: ['momentum', 'breakout', 'relative']
+
+── META-MODEL ──────────────────────────────────────────────────────
+  No approved model: shadow ranking off.
+  Candidates awaiting approval: 2 (d2d17005190f, b0cfea8c6e6c)
+  Labeled corpus: 34 distinct dates.
+
+── TOP CONFIGURATIONS (published order: GT-Score) ──────────────────
+
+  [1] SOL/USDT_breakout_ca2a8f959076
+      WFO  Sharpe=4.53  Sortino=0.00  MaxDD=-0.0%
+      GT=8.154  stability_σ=n/a
+      MC   G1=4.53 G2=3.83 G3=4.27 G4=4.53 G5_sens=0.65
+      RANK GT-Score=8.154  (published order)  scored=SOL/USDT_breakout_ca2a8f959076
+      Params: {"lookback": 51, "exit_lookback": 22, "max_hold_days": 3}
+
+  [2] ETH/USDT_momentum_77f04bff1ae3
+      WFO  Sharpe=4.06  Sortino=15.93  MaxDD=-4.9%
+      GT=4.298  stability_σ=n/a
+      MC   G1=4.06 G2=3.95 G3=3.50 G4=4.06 G5_sens=0.22
+      RANK GT-Score=4.298  (published order)  scored=ETH/USDT_momentum_77f04bff1ae3
+      Params: {"fast_ma": 18, "slow_ma": 55, "rsi_entry": 45}
+
+  [3] ETH/USDT_momentum_6702c7b2d58a
+      WFO  Sharpe=4.06  Sortino=15.93  MaxDD=-4.9%
+      GT=4.298  stability_σ=n/a
+      MC   G1=4.06 G2=3.95 G3=3.49 G4=4.06 G5_sens=0.24
+      RANK GT-Score=4.298  (published order)  scored=ETH/USDT_momentum_6702c7b2d58a
+      Params: {"fast_ma": 18, "slow_ma": 54, "rsi_entry": 45}
+
+── LIVE HEALTH ─────────────────────────────────────────────────────
+  No strategies currently deployed.
+
+── ACTION REQUIRED ─────────────────────────────────────────────────
+  Review top config above. Confirm or reject before any live change.
+  System is PAPER-ONLY. No positions executed without your approval.
+
+====================================================================
+  ⚠  NOT FINANCIAL ADVICE. Research and educational use only.
+====================================================================
