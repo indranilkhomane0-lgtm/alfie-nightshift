@@ -1,0 +1,48 @@
+====================================================================
+  ALFIE — NIGHT SHIFT MORNING BRIEF
+  Cycle #20261219  ·  2026-12-19 00:07 UTC  ·  20s
+====================================================================
+
+── REGIME ─────────────────────────────────────────────────────────
+  0 — LOW-VOL BULL  P=100%  days_in=1  trans_p=7%
+  Size mult: 100%  Vol target: 14% ann
+  Eligible: ['momentum', 'breakout', 'relative']
+
+── META-MODEL ──────────────────────────────────────────────────────
+  No approved model: shadow ranking off.
+  Candidates awaiting approval: 2 (d2d17005190f, b0cfea8c6e6c)
+  Labeled corpus: 34 distinct dates.
+
+── TOP CONFIGURATIONS (published order: GT-Score) ──────────────────
+
+  [1] ETH/USDT_momentum_a15d8fef90f7
+      WFO  Sharpe=3.86  Sortino=15.96  MaxDD=-4.9%
+      GT=4.219  stability_σ=n/a
+      MC   G1=3.86 G2=3.75 G3=3.44 G4=3.86 G5_sens=0.19
+      RANK GT-Score=4.219  (published order)  scored=ETH/USDT_momentum_a15d8fef90f7
+      Params: {"fast_ma": 35, "slow_ma": 69, "rsi_entry": 55}
+
+  [2] ETH/USDT_momentum_e035879e1d22
+      WFO  Sharpe=3.77  Sortino=14.34  MaxDD=-4.9%
+      GT=3.936  stability_σ=n/a
+      MC   G1=3.77 G2=3.68 G3=3.24 G4=3.77 G5_sens=0.47
+      RANK GT-Score=3.936  (published order)  scored=ETH/USDT_momentum_e035879e1d22
+      Params: {"fast_ma": 41, "slow_ma": 74, "rsi_entry": 47}
+
+  [3] ETH/USDT_momentum_c8e6b1b3677f
+      WFO  Sharpe=3.77  Sortino=14.34  MaxDD=-4.9%
+      GT=3.936  stability_σ=n/a
+      MC   G1=3.77 G2=3.67 G3=3.23 G4=3.77 G5_sens=0.12
+      RANK GT-Score=3.936  (published order)  scored=ETH/USDT_momentum_c8e6b1b3677f
+      Params: {"fast_ma": 41, "slow_ma": 94, "rsi_entry": 47}
+
+── LIVE HEALTH ─────────────────────────────────────────────────────
+  No strategies currently deployed.
+
+── ACTION REQUIRED ─────────────────────────────────────────────────
+  Review top config above. Confirm or reject before any live change.
+  System is PAPER-ONLY. No positions executed without your approval.
+
+====================================================================
+  ⚠  NOT FINANCIAL ADVICE. Research and educational use only.
+====================================================================
