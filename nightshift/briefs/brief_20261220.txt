@@ -1,0 +1,48 @@
+====================================================================
+  ALFIE — NIGHT SHIFT MORNING BRIEF
+  Cycle #20261220  ·  2026-12-20 00:06 UTC  ·  22s
+====================================================================
+
+── REGIME ─────────────────────────────────────────────────────────
+  0 — LOW-VOL BULL  P=100%  days_in=2  trans_p=6%
+  Size mult: 100%  Vol target: 14% ann
+  Eligible: ['momentum', 'breakout', 'relative']
+
+── META-MODEL ──────────────────────────────────────────────────────
+  No approved model: shadow ranking off.
+  Candidates awaiting approval: 2 (d2d17005190f, b0cfea8c6e6c)
+  Labeled corpus: 34 distinct dates.
+
+── TOP CONFIGURATIONS (published order: GT-Score) ──────────────────
+
+  [1] ETH/USDT_momentum_a15d8fef90f7
+      WFO  Sharpe=3.83  Sortino=14.29  MaxDD=-4.9%
+      GT=3.954  stability_σ=n/a
+      MC   G1=3.83 G2=3.73 G3=3.38 G4=3.83 G5_sens=0.19
+      RANK GT-Score=3.954  (published order)  scored=ETH/USDT_momentum_a15d8fef90f7
+      Params: {"fast_ma": 35, "slow_ma": 69, "rsi_entry": 55}
+
+  [2] BTC/USDT_relative_f69b9a25ba2f
+      WFO  Sharpe=3.80  Sortino=8.41  MaxDD=-1.6%
+      GT=3.095  stability_σ=n/a
+      MC   G1=3.80 G2=3.53 G3=3.41 G4=3.80 G5_sens=0.69
+      RANK GT-Score=3.095  (published order)  scored=BTC/USDT_relative_f69b9a25ba2f
+      Params: {"lookback": 28, "entry_z": 1.8888309654577573, "exit_z": 0.6659971042775287, "max_hold_days": 7}
+
+  [3] SOL/USDT_relative_55e6ba592def
+      WFO  Sharpe=4.10  Sortino=7.89  MaxDD=-6.0%
+      GT=2.907  stability_σ=n/a
+      MC   G1=4.10 G2=3.88 G3=3.47 G4=4.10 G5_sens=0.70
+      RANK GT-Score=2.907  (published order)  scored=SOL/USDT_relative_55e6ba592def
+      Params: {"lookback": 28, "entry_z": 1.547727845175405, "exit_z": 0.1482077915072676, "max_hold_days": 5}
+
+── LIVE HEALTH ─────────────────────────────────────────────────────
+  No strategies currently deployed.
+
+── ACTION REQUIRED ─────────────────────────────────────────────────
+  Review top config above. Confirm or reject before any live change.
+  System is PAPER-ONLY. No positions executed without your approval.
+
+====================================================================
+  ⚠  NOT FINANCIAL ADVICE. Research and educational use only.
+====================================================================

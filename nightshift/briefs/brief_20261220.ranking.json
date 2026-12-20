@@ -1,0 +1,68 @@
+{
+  "model_gate": {
+    "approved_model_hash": null,
+    "shadow_requires_approval": true,
+    "unapproved_candidates": [
+      "d2d17005190f32d8f178bb4026d336f2444a76ddfe217c64c8d89dad78ae1172",
+      "b0cfea8c6e6c275751cf36b50d4af085c031ca96bde10010542422d02c9cbe31"
+    ]
+  },
+  "published_order": {
+    "basis": "gt_score",
+    "configs": [
+      {
+        "config_id": "ETH/USDT_momentum_a15d8fef90f7",
+        "gt_score": 3.9542252404148037
+      },
+      {
+        "config_id": "BTC/USDT_relative_f69b9a25ba2f",
+        "gt_score": 3.0954361844589413
+      },
+      {
+        "config_id": "SOL/USDT_relative_55e6ba592def",
+        "gt_score": 2.9074059190437755
+      },
+      {
+        "config_id": "ETH/USDT_breakout_b2e50f6f84ad",
+        "gt_score": 2.8613583926149406
+      },
+      {
+        "config_id": "ETH/USDT_momentum_d2a25004febe",
+        "gt_score": 2.7701199330203647
+      },
+      {
+        "config_id": "ETH/USDT_momentum_e035879e1d22",
+        "gt_score": 2.7664977036652787
+      },
+      {
+        "config_id": "ETH/USDT_momentum_8dcd3c003e51",
+        "gt_score": 2.7664977036652787
+      },
+      {
+        "config_id": "SOL/USDT_relative_bba424b62ede",
+        "gt_score": 2.749015692277798
+      },
+      {
+        "config_id": "SOL/USDT_breakout_7b1cae4652ed",
+        "gt_score": 2.5636720621828877
+      },
+      {
+        "config_id": "SOL/USDT_breakout_d2ef37093cfb",
+        "gt_score": 2.4567407424508145
+      },
+      {
+        "config_id": "SOL/USDT_breakout_f3135e0fdd0f",
+        "gt_score": 2.4567407424508145
+      },
+      {
+        "config_id": "SOL/USDT_breakout_12c976b93ce1",
+        "gt_score": 2.4567407424508145
+      },
+      {
+        "config_id": "SOL/USDT_breakout_95250f24f835",
+        "gt_score": 2.155636248621885
+      }
+    ]
+  },
+  "shadow_order": null
+}
