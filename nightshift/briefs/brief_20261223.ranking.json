@@ -1,0 +1,80 @@
+{
+  "model_gate": {
+    "approved_model_hash": null,
+    "shadow_requires_approval": true,
+    "unapproved_candidates": [
+      "d2d17005190f32d8f178bb4026d336f2444a76ddfe217c64c8d89dad78ae1172",
+      "b0cfea8c6e6c275751cf36b50d4af085c031ca96bde10010542422d02c9cbe31"
+    ]
+  },
+  "published_order": {
+    "basis": "gt_score",
+    "configs": [
+      {
+        "config_id": "BTC/USDT_relative_8d4114ff7f41",
+        "gt_score": 5.491723771295252
+      },
+      {
+        "config_id": "SOL/USDT_momentum_e335faf5112d",
+        "gt_score": 4.337832980319253
+      },
+      {
+        "config_id": "BTC/USDT_momentum_13e318128640",
+        "gt_score": 2.9740473117379675
+      },
+      {
+        "config_id": "ETH/USDT_breakout_b2e50f6f84ad",
+        "gt_score": 2.815574874073401
+      },
+      {
+        "config_id": "SOL/USDT_relative_1632db76022f",
+        "gt_score": 2.6562667480081874
+      },
+      {
+        "config_id": "SOL/USDT_breakout_ba2885442827",
+        "gt_score": 2.6200206415371605
+      },
+      {
+        "config_id": "SOL/USDT_breakout_0973130e2cd0",
+        "gt_score": 2.570626203107569
+      },
+      {
+        "config_id": "SOL/USDT_breakout_4ee2a5c9994d",
+        "gt_score": 2.4567407424508145
+      },
+      {
+        "config_id": "SOL/USDT_relative_e0143d09cc98",
+        "gt_score": 2.252419136343612
+      },
+      {
+        "config_id": "SOL/USDT_breakout_1fe42f1a4fae",
+        "gt_score": 2.142883549460792
+      },
+      {
+        "config_id": "SOL/USDT_breakout_6f2bbfb66769",
+        "gt_score": 2.105847528439703
+      },
+      {
+        "config_id": "ETH/USDT_momentum_29e72acd9a54",
+        "gt_score": 1.3980055500614343
+      },
+      {
+        "config_id": "ETH/USDT_momentum_c8a2c35dcd11",
+        "gt_score": 1.1513332487849866
+      },
+      {
+        "config_id": "ETH/USDT_momentum_f028c566dbbd",
+        "gt_score": 1.0873673521750622
+      },
+      {
+        "config_id": "ETH/USDT_momentum_3c9634a5e565",
+        "gt_score": 1.049732333319786
+      },
+      {
+        "config_id": "ETH/USDT_momentum_29c9093d99f5",
+        "gt_score": 0.9925004385102233
+      }
+    ]
+  },
+  "shadow_order": null
+}

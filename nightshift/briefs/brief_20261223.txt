@@ -1,0 +1,48 @@
+====================================================================
+  ALFIE — NIGHT SHIFT MORNING BRIEF
+  Cycle #20261223  ·  2026-12-23 00:06 UTC  ·  21s
+====================================================================
+
+── REGIME ─────────────────────────────────────────────────────────
+  0 — LOW-VOL BULL  P=100%  days_in=5  trans_p=6%
+  Size mult: 100%  Vol target: 14% ann
+  Eligible: ['momentum', 'breakout', 'relative']
+
+── META-MODEL ──────────────────────────────────────────────────────
+  No approved model: shadow ranking off.
+  Candidates awaiting approval: 2 (d2d17005190f, b0cfea8c6e6c)
+  Labeled corpus: 34 distinct dates.
+
+── TOP CONFIGURATIONS (published order: GT-Score) ──────────────────
+
+  [1] BTC/USDT_relative_8d4114ff7f41
+      WFO  Sharpe=3.50  Sortino=22.35  MaxDD=-0.2%
+      GT=5.492  stability_σ=n/a
+      MC   G1=3.50 G2=2.07 G3=2.70 G4=3.50 G5_sens=0.66
+      RANK GT-Score=5.492  (published order)  scored=BTC/USDT_relative_8d4114ff7f41
+      Params: {"lookback": 27, "entry_z": 1.2448765669443507, "exit_z": 0.6724297533826495, "max_hold_days": 5}
+
+  [2] SOL/USDT_momentum_e335faf5112d
+      WFO  Sharpe=3.94  Sortino=17.37  MaxDD=-2.2%
+      GT=4.338  stability_σ=174.680
+      MC   G1=3.94 G2=3.78 G3=3.69 G4=3.94 G5_sens=0.29
+      RANK GT-Score=4.338  (published order)  scored=SOL/USDT_momentum_e335faf5112d
+      Params: {"fast_ma": 39, "slow_ma": 83, "rsi_entry": 42}
+
+  [3] BTC/USDT_momentum_13e318128640
+      WFO  Sharpe=3.77  Sortino=9.00  MaxDD=-4.2%
+      GT=2.974  stability_σ=n/a
+      MC   G1=3.77 G2=3.51 G3=2.81 G4=3.77 G5_sens=0.59
+      RANK GT-Score=2.974  (published order)  scored=BTC/USDT_momentum_13e318128640
+      Params: {"fast_ma": 22, "slow_ma": 69, "rsi_entry": 47}
+
+── LIVE HEALTH ─────────────────────────────────────────────────────
+  No strategies currently deployed.
+
+── ACTION REQUIRED ─────────────────────────────────────────────────
+  Review top config above. Confirm or reject before any live change.
+  System is PAPER-ONLY. No positions executed without your approval.
+
+====================================================================
+  ⚠  NOT FINANCIAL ADVICE. Research and educational use only.
+====================================================================
