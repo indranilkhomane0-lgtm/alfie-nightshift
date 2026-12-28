@@ -1,0 +1,48 @@
+====================================================================
+  ALFIE — NIGHT SHIFT MORNING BRIEF
+  Cycle #20261228  ·  2026-12-28 00:06 UTC  ·  22s
+====================================================================
+
+── REGIME ─────────────────────────────────────────────────────────
+  0 — LOW-VOL BULL  P=100%  days_in=13  trans_p=5%
+  Size mult: 100%  Vol target: 14% ann
+  Eligible: ['momentum', 'breakout', 'relative']
+
+── META-MODEL ──────────────────────────────────────────────────────
+  No approved model: shadow ranking off.
+  Candidates awaiting approval: 2 (d2d17005190f, b0cfea8c6e6c)
+  Labeled corpus: 35 distinct dates.
+
+── TOP CONFIGURATIONS (published order: GT-Score) ──────────────────
+
+  [1] ETH/USDT_relative_c09e60dc1e5f
+      WFO  Sharpe=4.79  Sortino=0.00  MaxDD=-0.0%
+      GT=13.564  stability_σ=n/a
+      MC   G1=4.79 G2=4.45 G3=4.67 G4=4.79 G5_sens=0.64
+      RANK GT-Score=13.564  (published order)  scored=ETH/USDT_relative_c09e60dc1e5f
+      Params: {"lookback": 22, "entry_z": 2.4731638529186406, "exit_z": 0.4112827452213992, "max_hold_days": 7}
+
+  [2] SOL/USDT_relative_6059220ed249
+      WFO  Sharpe=4.09  Sortino=0.00  MaxDD=-0.0%
+      GT=8.588  stability_σ=n/a
+      MC   G1=4.09 G2=3.63 G3=3.96 G4=4.09 G5_sens=0.33
+      RANK GT-Score=8.588  (published order)  scored=SOL/USDT_relative_6059220ed249
+      Params: {"lookback": 18, "entry_z": 2.2884213463407908, "exit_z": 0.07799736229904068, "max_hold_days": 11}
+
+  [3] ETH/USDT_momentum_14d9f6da8fc2
+      WFO  Sharpe=4.33  Sortino=14.38  MaxDD=-3.8%
+      GT=4.272  stability_σ=n/a
+      MC   G1=4.33 G2=4.23 G3=3.73 G4=4.33 G5_sens=0.43
+      RANK GT-Score=4.272  (published order)  scored=ETH/USDT_momentum_14d9f6da8fc2
+      Params: {"fast_ma": 18, "slow_ma": 43, "rsi_entry": 36}
+
+── LIVE HEALTH ─────────────────────────────────────────────────────
+  No strategies currently deployed.
+
+── ACTION REQUIRED ─────────────────────────────────────────────────
+  Review top config above. Confirm or reject before any live change.
+  System is PAPER-ONLY. No positions executed without your approval.
+
+====================================================================
+  ⚠  NOT FINANCIAL ADVICE. Research and educational use only.
+====================================================================
