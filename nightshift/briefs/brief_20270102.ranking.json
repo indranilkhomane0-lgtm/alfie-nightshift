@@ -1,0 +1,44 @@
+{
+  "model_gate": {
+    "approved_model_hash": null,
+    "shadow_requires_approval": true,
+    "unapproved_candidates": [
+      "d2d17005190f32d8f178bb4026d336f2444a76ddfe217c64c8d89dad78ae1172",
+      "b0cfea8c6e6c275751cf36b50d4af085c031ca96bde10010542422d02c9cbe31"
+    ]
+  },
+  "published_order": {
+    "basis": "gt_score",
+    "configs": [
+      {
+        "config_id": "ETH/USDT_momentum_e035879e1d22",
+        "gt_score": 4.0823208686460175
+      },
+      {
+        "config_id": "ETH/USDT_momentum_c8e6b1b3677f",
+        "gt_score": 4.043958233434098
+      },
+      {
+        "config_id": "ETH/USDT_momentum_8dcd3c003e51",
+        "gt_score": 3.8204352980024936
+      },
+      {
+        "config_id": "ETH/USDT_momentum_d2a25004febe",
+        "gt_score": 3.8204352980024936
+      },
+      {
+        "config_id": "BTC/USDT_momentum_984f5649ee06",
+        "gt_score": 2.835628396432886
+      },
+      {
+        "config_id": "BTC/USDT_relative_82844e030169",
+        "gt_score": 2.5916448020289766
+      },
+      {
+        "config_id": "ETH/USDT_relative_13fd8b86426b",
+        "gt_score": 1.80524562041968
+      }
+    ]
+  },
+  "shadow_order": null
+}
